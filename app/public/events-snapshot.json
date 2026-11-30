@@ -8,8 +8,8 @@
   "catalog": "0x26C5437428cdD7e4854614DC5DDEFE2776B51dFe"
  },
  "fromBlock": "76250360",
- "toBlock": "77240377",
- "generatedAt": "2026-11-30T03:31:04.004Z",
+ "toBlock": "77284187",
+ "generatedAt": "2026-11-30T15:41:42.425Z",
  "events": [
   {
    "source": "catalog",
@@ -645,11 +645,50 @@
     "value": "0",
     "dataHash": "0x7b2b37804a9270b7fe03dce4008ceb2e4303d202e6c078f93a82492b57262792"
    }
+  },
+  {
+   "source": "guard",
+   "event": "AdminExecuted",
+   "block": "77240722",
+   "tx": "0x71992f97c770dcee236b11fce1738a96295523e4597560eb3f9b86d055181878",
+   "logIndex": 19,
+   "safe": "0x637A7BEe8a71A750923Cd023d4666eb89A2a5208",
+   "args": {
+    "safe": "0x637A7BEe8a71A750923Cd023d4666eb89A2a5208",
+    "id": "0x38435e76f3537bb1cae45dc3b50f7eeb2e91bd18ac2b75390eb96c84ccb6b6a1"
+   }
+  },
+  {
+   "source": "guard",
+   "event": "AdminScheduled",
+   "block": "77240726",
+   "tx": "0xab3edfce4fc1f704ce3ee30b095d7219d901e3cfb73702a52e0b64e1d77ff785",
+   "logIndex": 327,
+   "safe": "0x637A7BEe8a71A750923Cd023d4666eb89A2a5208",
+   "args": {
+    "safe": "0x637A7BEe8a71A750923Cd023d4666eb89A2a5208",
+    "id": "0xde280ae9b2b0752fb5abadf445c35acbf439c64423bde4cbf6b9a455644bee48",
+    "target": "0x8f2Bee582260dF363AAfaE77cb2e1cdB63110941",
+    "data": "0x967f77ff0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000f00000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000002a300000000000000000000000000000000000000000000000000000000000000001d83946ed296a21f4f63e90bb854fbfdcab88345b7a17e1b6fc832cf46da375db624a317dea1ea9202158bdd941581ea5fef8eff94d95cba0dd9eb5b3d3830e92000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000000000000000000000000000000000000005460000000000000000000000000779ded0c9e1022225f8e0630b35a9b54be7137360000000000000000000000006eac9821430aca193a717a7c17d68f8033d46087",
+    "readyAt": "1796614562"
+   }
+  },
+  {
+   "source": "guard",
+   "event": "AdminExecuted",
+   "block": "77240734",
+   "tx": "0x3d7e26eacda2417e0f39ea941f2d2f11e1de0955283abbf6f91739440a009974",
+   "logIndex": 15,
+   "safe": "0x637A7BEe8a71A750923Cd023d4666eb89A2a5208",
+   "args": {
+    "safe": "0x637A7BEe8a71A750923Cd023d4666eb89A2a5208",
+    "id": "0xde280ae9b2b0752fb5abadf445c35acbf439c64423bde4cbf6b9a455644bee48"
+   }
   }
  ],
  "activity": {
   "0x0bb926dc7f79e4ceffb30a67e8291c56c3f50707": {
-   "head": "77240422",
+   "head": "77284250",
    "nonce": "6",
    "rows": [
     {
@@ -743,7 +782,7 @@
    ]
   },
   "0x5641da334011832feec997875781a3d40239465e": {
-   "head": "77240422",
+   "head": "77284256",
    "nonce": "5",
    "rows": [
     {
@@ -804,9 +843,42 @@
    ]
   },
   "0x637a7bee8a71a750923cd023d4666eb89a2a5208": {
-   "head": "77240422",
-   "nonce": "10",
+   "head": "77284256",
+   "nonce": "13",
    "rows": [
+    {
+     "time": 1796009770,
+     "block": "77240734",
+     "tx": "0x3d7e26eacda2417e0f39ea941f2d2f11e1de0955283abbf6f91739440a009974",
+     "source": "safe",
+     "type": "Limit change applied",
+     "amount": "–",
+     "ok": null,
+     "result": "Done",
+     "reason": "after the wait"
+    },
+    {
+     "time": 1796009762,
+     "block": "77240726",
+     "tx": "0xab3edfce4fc1f704ce3ee30b095d7219d901e3cfb73702a52e0b64e1d77ff785",
+     "source": "safe",
+     "type": "Limit change requested",
+     "amount": "–",
+     "ok": null,
+     "result": "Waiting",
+     "reason": "applies after the wait"
+    },
+    {
+     "time": 1796009758,
+     "block": "77240722",
+     "tx": "0x71992f97c770dcee236b11fce1738a96295523e4597560eb3f9b86d055181878",
+     "source": "safe",
+     "type": "Limit change applied",
+     "amount": "–",
+     "ok": null,
+     "result": "Done",
+     "reason": "after the wait"
+    },
     {
      "time": 1795801138,
      "block": "77032102",
@@ -953,7 +1025,7 @@
    ]
   },
   "0xf702253f0bad45b8a07cd7b6499eb7ecb2f4aa87": {
-   "head": "77240426",
+   "head": "77284264",
    "nonce": "6",
    "rows": [
     {
