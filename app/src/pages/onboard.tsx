@@ -5,7 +5,7 @@ import { useWallet } from "../fengce/wallet";
 function Onboard() {
   const w = useWallet();
   const issue = w.safe
-    ? `https://github.com/pgreyy/fengce/issues/new?title=${encodeURIComponent("Tester Safe")}&body=${encodeURIComponent(`My Safe on X Layer: ${w.safe}\nLimits installed from getfengce.vercel.app/onboard`)}`
+    ? `https://github.com/pgreyy/fengce/issues/new?title=${encodeURIComponent("Tester Safe")}&body=${encodeURIComponent(`My Safe on X Layer: ${w.safe}\nLimits installed from fengce.greyy.cc/onboard`)}`
     : "https://github.com/pgreyy/fengce/issues/new?title=Tester%20Safe";
   const steps: [string, string, React.ReactNode][] = [
     ["01 · Wallet", "OKX Wallet or MetaMask, on X Layer", <>A little OKB on X Layer pays the gas (a few cents), and 1 to 2 USDT0 to try a swap. The app adds X Layer to your wallet when you connect.</>],

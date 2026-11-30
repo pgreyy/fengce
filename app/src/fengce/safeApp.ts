@@ -1,4 +1,4 @@
-// Fengce as a custom app inside Safe{Wallet} (app.safe.global → Apps → Add custom app → getfengce.vercel.app). In the
+// Fengce as a custom app inside Safe{Wallet} (app.safe.global → Apps → Add custom app → fengce.greyy.cc or getfengce.vercel.app). In the
 // Safe's iframe the app connects to that Safe on its own (Safe Apps SDK), and every Safe transaction the app would ask an
 // owner to sign is handed to Safe{Wallet} instead (sdk.txs.send): the Safe app batches the calls, collects the owners'
 // signatures and executes. The manifest is public/manifest.json.

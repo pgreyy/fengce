@@ -11,7 +11,7 @@ export function batchFile(safe: Address, calls: ReturnType<typeof v3InstallCalls
     createdAt: Date.now(),
     meta: {
       name: "Fengce: install limits",
-      description: `Installs FengceGuardV3 on this Safe: max per buy ${maxPerBuy} USDT0${perHour ? `, ${perHour} trades per clock hour (UTC)` : ""}${tilt ? ", Tilt-shield on (4 buys in the same half hour pause buys for 6 hours)" : ""}. Built at getfengce.vercel.app/install for ${safe}.`,
+      description: `Installs FengceGuardV3 on this Safe: max per buy ${maxPerBuy} USDT0${perHour ? `, ${perHour} trades per clock hour (UTC)` : ""}${tilt ? ", Tilt-shield on (4 buys in the same half hour pause buys for 6 hours)" : ""}. Built at fengce.greyy.cc/install for ${safe}.`,
       txBuilderVersion: "1.16.5",
       createdFromSafeAddress: safe,
       createdFromOwnerAddress: "",

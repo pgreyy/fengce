@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "description": "Check a transaction against a Safe's Fengce limits on X Layer before acting (allowed, or a reason code such as MAX_PER_BUY or AGENT_CAP), and treat a refusal as final.",
   "author": { "name": "Fengce" },
-  "homepage": "https://getfengce.vercel.app",
+  "homepage": "https://fengce.greyy.cc",
   "repository": "https://github.com/pgreyy/fengce",
   "license": "MIT",
   "keywords": ["x-layer", "okx", "safe", "ai-agent", "spending-limit", "tapeout"]

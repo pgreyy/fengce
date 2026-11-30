@@ -1,14 +1,29 @@
 import { resolve } from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import type { Plugin } from "vite";
 
 /** Static multi-page build. Every page is its own HTML file (no client-side routing) and every asset path is
  * relative (base "./"), so the same dist/ runs on Vercel and on TapeOut DeWeb. */
 export const PAGES = ["index", "start/index", "limits/index", "wallet/index", "tilt-shield/index", "try/index", "agents/index", "docs/index", "install/index", "onboard/index"];
 
+/** The main domain. getfengce.vercel.app keeps serving the same pages (Safe{Wallet} custom app); each page names its
+ * address on the main domain as canonical. */
+export const SITE = "https://fengce.greyy.cc";
+
+function canonical(): Plugin {
+  return {
+    name: "fengce-canonical",
+    transformIndexHtml(html, ctx) {
+      const page = ctx.path.replace(/^\//, "").replace(/index\.html$/, "");
+      return html.replace("</head>", `    <link rel="canonical" href="${SITE}/${page}" />\n  </head>`);
+    },
+  };
+}
+
 export default defineConfig({
   base: "./",
-  plugins: [react()],
+  plugins: [react(), canonical()],
   resolve: { alias: { "@fengce/sdk": resolve(__dirname, "../sdk/src/index.ts") } },
   server: { fs: { allow: [resolve(__dirname, "..")] } },
   build: {

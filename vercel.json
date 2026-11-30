@@ -3,7 +3,7 @@
     {
       "source": "/:path((?!api/).*)",
       "has": [{ "type": "host", "value": "getokun.vercel.app" }],
-      "destination": "https://getfengce.vercel.app/:path",
+      "destination": "https://fengce.greyy.cc/:path",
       "permanent": true
     }
   ]

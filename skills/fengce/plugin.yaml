@@ -18,4 +18,4 @@ components:
   skill:
     dir: "."
 api_calls:
-  - "getfengce.vercel.app"
+  - "fengce.greyy.cc"

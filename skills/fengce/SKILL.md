@@ -27,7 +27,7 @@ Before using this skill, ensure:
 
 1. You know the Safe address you act for and the exact transaction (target, value in wei, calldata), or, for an ERC-20
    transfer, the token, the recipient and the amount in base units (USDT0 has 6 decimals: 1.5 USDT0 = 1500000).
-2. `https://getfengce.vercel.app` is reachable. If it is not, do not assume the transaction is allowed: tell the user the
+2. `https://fengce.greyy.cc` is reachable. If it is not, do not assume the transaction is allowed: tell the user the
    check could not be made.
 
 ## Commands
@@ -35,7 +35,7 @@ Before using this skill, ensure:
 ### Preflight a transaction for a Safe (always first)
 
 ```bash
-curl -s -X POST https://getfengce.vercel.app/api/preflight \
+curl -s -X POST https://fengce.greyy.cc/api/preflight \
   -H 'content-type: application/json' \
   -d '{"safe":"<SAFE>","to":"<TARGET>","value":"<WEI>","data":"<CALLDATA>"}' | jq '{decision, reason, enforced}'
 ```
@@ -49,7 +49,7 @@ apply when the transaction executes.
 
 ```bash
 DATA=0xa9059cbb0000000000000000000000006eac9821430aca193a717a7c17d68f8033d46087000000000000000000000000000000000000000000000000000000000016e360
-curl -s -X POST https://getfengce.vercel.app/api/preflight -H 'content-type: application/json' \
+curl -s -X POST https://fengce.greyy.cc/api/preflight -H 'content-type: application/json' \
   -d "{\"safe\":\"0x0bb926DC7F79e4CEFFB30a67E8291C56C3F50707\",\"to\":\"0x779Ded0c9e1022225f8E0630b35a9b54bE713736\",\"data\":\"$DATA\"}" | jq .decision
 # "deny"
 ```
@@ -82,7 +82,7 @@ Safe's own guard), with a reason code:
 ### Simulate a transaction against a listed policy
 
 ```bash
-curl -s -X POST https://getfengce.vercel.app/api/simulate -H 'content-type: application/json' \
+curl -s -X POST https://fengce.greyy.cc/api/simulate -H 'content-type: application/json' \
   -d '{"preset":"nand-limit","cap":"1000000","to":"<TARGET>","value":"0","data":"<CALLDATA>"}' | jq '{decision, stage}'
 ```
 
@@ -92,8 +92,8 @@ specific Safe will do: use preflight for that. A simulation is not enforcement.
 ### List policies and read a Safe
 
 ```bash
-curl -s https://getfengce.vercel.app/api/catalog | jq '.entries[] | {name, tier, installs, fullPathGas}'
-curl -s https://getfengce.vercel.app/api/safe/<SAFE> | jq '{guard, moduleGuard, fengce, denied: (.deniedAgentCalls | length)}'
+curl -s https://fengce.greyy.cc/api/catalog | jq '.entries[] | {name, tier, installs, fullPathGas}'
+curl -s https://fengce.greyy.cc/api/safe/<SAFE> | jq '{guard, moduleGuard, fengce, denied: (.deniedAgentCalls | length)}'
 ```
 
 **When to use**: when the user asks which policies exist, or what a Safe's guards, timelocks and past denials are.

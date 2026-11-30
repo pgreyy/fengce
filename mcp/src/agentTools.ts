@@ -109,7 +109,7 @@ export async function explain(safe: Address, d: Decision, tx: Tx): Promise<{ rea
         change: `Wait until ${d.cap ? d.cap.resetsAt.replace(".000Z", " UTC").replace("T", " ") : "the UTC day resets"}, pay less, or have the Safe's owners raise the agent's cap (setAgentCap). ${loosen}`,
       };
     default:
-      return { reason: `${name}: ${d.detail ?? "the guard refused this transaction"}.`, change: "Open My wallet for this Safe on getfengce.vercel.app to see its rules; the refusal is final until a limit changes." };
+      return { reason: `${name}: ${d.detail ?? "the guard refused this transaction"}.`, change: "Open My wallet for this Safe on fengce.greyy.cc to see its rules; the refusal is final until a limit changes." };
   }
 }
 

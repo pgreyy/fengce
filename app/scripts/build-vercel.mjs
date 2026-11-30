@@ -42,10 +42,10 @@ writeFileSync(
     {
       version: 3,
       routes: [
-        // getfengce.vercel.app is the main domain. The old name redirects every page to the same path there; the HTTP
+        // fengce.greyy.cc is the main domain (getfengce.vercel.app keeps serving, for the Safe{Wallet} custom app). The old name redirects every page to the same path there; the HTTP
         // API keeps answering on both names (vercel.json has the same rule for git-based deploys; this prebuilt output
         // does not read vercel.json).
-        { src: "^/(?!api/)(.*)$", has: [{ type: "host", value: "getokun.vercel.app" }], status: 308, headers: { Location: "https://getfengce.vercel.app/$1" } },
+        { src: "^/(?!api/)(.*)$", has: [{ type: "host", value: "getokun.vercel.app" }], status: 308, headers: { Location: "https://fengce.greyy.cc/$1" } },
         { src: "^/api/circuit/([^/]+)/([^/]+)/?$", dest: "/api/circuit?processor=$1&id=$2" },
         { src: "^/api/safe/([^/]+)/?$", dest: "/api/safe?address=$1" },
         // Safe{Wallet} reads the manifest and icon from its own origin when the app is added as a custom app

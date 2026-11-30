@@ -14,7 +14,7 @@ info:
     identifier: MIT
 security: []  # public, read-only: no authentication
 servers:
-  - url: https://getfengce.vercel.app
+  - url: https://fengce.greyy.cc
     description: Production (X Layer mainnet, release v2)
 tags:
   - name: catalog
