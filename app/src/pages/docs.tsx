@@ -51,6 +51,40 @@ const STEPS = [
 
 /** Safes with a FengceGuard configuration: Configured events, from the snapshot at once, then the live history. */
 /** Milestone 2 on X Layer mainnet: every transaction of the guard v3 demo, from deployments/m2-demo-xlayer-196.json. */
+/** Fork tests against live X Layer state on the mainnet FengceGuardV3 (contracts/test/fork/PinFailClosedV3.t.sol). */
+const FAIL_CLOSED: [string, string, number][] = [
+  ["The pinned processor's code changes: transactions are refused", "test_processorCodeChange_refusesTransactions", 100],
+  ["The circuit beacon's implementation changes: refused", "test_beaconImplementationChange_refusesTransactions", 108],
+  ["The processor behind a REF-built circuit (Catalog #5) changes: refused", "test_refBuiltCircuit_codeChange_refusesTransactions", 117],
+  ["With a broken pin, owners schedule and cancel a change", "test_brokenPin_scheduleAndCancelStillWork", 154],
+  ["Re-pin, schedule, apply after 1 day: transactions run again", "test_brokenPin_rePinScheduledAndApplied_restoresTransactions", 164],
+  ["Recovery (every owner, 2 days) removes the guard", "test_brokenPin_recoveryRemovesTheGuard", 176],
+  ["Gap: the built-in rules circuit cannot be re-pinned (see the threat model)", "test_gap_rulesCircuitCannotBeRePinned", 188],
+  ["Admin key guard: a Bybit-style delegatecall to a contract other than MultiSendCallOnly is refused", "test_delegatecallToNonAllowlistedContract_refused", 211],
+];
+
+function FailClosed() {
+  const file = `${REPO}/blob/main/contracts/test/fork/PinFailClosedV3.t.sol`;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <span className="lbl">Fails closed on processor change; owners keep admin control · fork tests · {FAIL_CLOSED.length}</span>
+      {FAIL_CLOSED.map(([what, name, line]) => (
+        <div key={name} className="addr-row">
+          <span>{what}</span>
+          <span style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+            <a className="code-link mono" style={{ fontSize: 13 }} href={`${file}#L${line}`} target="_blank" rel="noreferrer noopener">{name}</a>
+            <span className="tag g">PASS</span>
+          </span>
+        </div>
+      ))}
+      <span className="small">
+        A broken pin refuses with the error EngineNotPinned, not a reason code. A REF dependency on a different processor is covered by a unit test with mocks only.{" "}
+        <a className="alink" href={`${REPO}/blob/main/docs/THREAT-MODEL.md`} target="_blank" rel="noreferrer noopener">Threat model</a>
+      </span>
+    </div>
+  );
+}
+
 function M2Txs() {
   const t = M2.txs as unknown as Record<string, { hash: string }[]>;
   const rows: [string, string, string][] = [
@@ -71,6 +105,14 @@ function M2Txs() {
       : []),
     ...(t.quiet?.length === 2 ? ([["A buy inside quiet hours, recorded with recordRefusal", t.quiet[1].hash, "REFUSED · QUIET_HOURS"]] as [string, string, string][]) : []),
     ...(t.partner?.length ? ([["Partner scheduled (a loosening: waits 1 day)", t.partner[0].hash, "scheduled"]] as [string, string, string][]) : []),
+    ...(t.partner2?.length === 4
+      ? ([
+          ["Partner applied after the wait", t.partner2[0].hash, "installed"],
+          ["Loosening scheduled: hold lock 6 h to 3 h (7 days with a partner)", t.partner2[1].hash, "scheduled"],
+          ["Partner approves it early", t.partner2[2].hash, "APPROVED"],
+          ["Loosening applied at once", t.partner2[3].hash, "installed"],
+        ] as [string, string, string][])
+      : []),
     ...(t.setup ? ([["FengceSetupV3 deployed: Safe creation with guard v3 in one signature", t.setup[0].hash, "deployed"]] as [string, string, string][]) : []),
     ...(t.fresh ? ([["Second Safe created with guard v3 in one transaction", t.fresh[0].hash, "installed"]] as [string, string, string][]) : []),
     ...(t.catalog?.length === 5
@@ -99,7 +141,7 @@ function M2Txs() {
           <span>{what}</span>
           <span style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
             <a className="code-link mono" style={{ fontSize: 13 }} href={`${EXPLORER}/tx/${h}`} target="_blank" rel="noreferrer noopener">{short(h, 6)}</a>
-            <span className={`tag ${res.startsWith("ALLOWED") ? "g" : res === "deployed" || res === "installed" || res === "scheduled" || res.startsWith("circuit") ? "n" : "r"}`}>{res}</span>
+            <span className={`tag ${res.startsWith("ALLOWED") || res === "APPROVED" ? "g" : res === "deployed" || res === "installed" || res === "scheduled" || res.startsWith("circuit") ? "n" : "r"}`}>{res}</span>
           </span>
         </div>
       ))}
@@ -347,6 +389,8 @@ function Docs() {
       {tab === "judges" && <Installs />}
 
       {tab === "judges" && <M2Txs />}
+
+      {tab === "judges" && <FailClosed />}
 
       {tab === "judges" && (
         <div>
