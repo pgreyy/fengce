@@ -27,6 +27,13 @@ claims = [
     ("templates", "The Admin key guard and Vault templates install guard v3 on a new Safe in one signature; each was shown to allow one transaction and refuse one (Admin: a delegatecall to a contract other than MultiSendCallOnly, and adding an owner right away; Vault: a send over the cap).", "fork-tested", "X Layer mainnet fork",
      [("templates fork check", "app/scripts/templates-fork.mts")]),
 ]
+FC = "contracts/test/fork/PinFailClosedV3.t.sol"
+claims.append(("fails-closed-v3", "Fails closed on processor change; owners keep admin control. When a pinned processor's code, the circuit beacon's implementation, or the processor behind a REF-built circuit changes, guard v3 refuses ordinary transactions (error EngineNotPinned, not a reason code) instead of running the new code; owners can still schedule and cancel changes, re-pin and apply after the wait, and remove the guard by recovery. Gap: the built-in rules circuit (quiet hours, hold lock, agent caps) cannot be re-pinned (docs/THREAT-MODEL.md). REF dependencies on a different processor are covered by a unit test with mocks only.", "fork-tested", "X Layer mainnet fork (mainnet FengceGuardV3 and FengceSetupV3)",
+    [("test_processorCodeChange_refusesTransactions", FC + "#L100"), ("test_beaconImplementationChange_refusesTransactions", FC + "#L108"), ("test_refBuiltCircuit_codeChange_refusesTransactions", FC + "#L117"),
+     ("test_brokenPin_scheduleAndCancelStillWork", FC + "#L154"), ("test_brokenPin_rePinScheduledAndApplied_restoresTransactions", FC + "#L164"), ("test_brokenPin_recoveryRemovesTheGuard", FC + "#L176"),
+     ("test_gap_rulesCircuitCannotBeRePinned", FC + "#L188"), ("cross-processor REF closure, unit test with mocks: test_closureCoversRefsOnceAndAcrossProcessors", "contracts/test/unit/PinRegistry.t.sol#L122")]))
+claims.append(("admin-key-delegatecall", "Admin key guard: a Bybit-style delegatecall from the Safe to a contract other than MultiSendCallOnly is refused by guard v3 (FengceDelegateCallDenied).", "fork-tested", "X Layer mainnet fork (mainnet FengceGuardV3)",
+    [("test_delegatecallToNonAllowlistedContract_refused", FC + "#L211"), ("templates fork check (Admin key guard)", "app/scripts/templates-fork.mts")]))
 if T.get("hold"):
     claims.append(("v3-hold-lock", "Hold lock on mainnet: with a 6-hour hold lock, a 0.05 USDT0 buy went through and selling it right away is refused with code 4 (HOLD_LOCK).", "mainnet", M, [(f"step {i + 1}", tx(t["hash"])) for i, t in enumerate(T["hold"])]))
 if T.get("quiet"):

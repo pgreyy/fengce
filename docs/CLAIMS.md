@@ -53,8 +53,11 @@ property of the code or setup). Test links point at the test function in this re
 | [build-your-own-mainnet](#build-your-own-mainnet) | mainnet | X Layer mainnet (196) | v3 |
 | [import-any-circuit](#import-any-circuit) | fork-tested | X Layer mainnet fork | v3 |
 | [templates](#templates) | fork-tested | X Layer mainnet fork | v3 |
+| [fails-closed-v3](#fails-closed-v3) | fork-tested | X Layer mainnet fork (mainnet FengceGuardV3 and FengceSetupV3) | v3 |
+| [admin-key-delegatecall](#admin-key-delegatecall) | fork-tested | X Layer mainnet fork (mainnet FengceGuardV3) | v3 |
 | [v3-hold-lock](#v3-hold-lock) | mainnet | X Layer mainnet (196) | v3 |
 | [v3-quiet-hours](#v3-quiet-hours) | mainnet | X Layer mainnet (196) | v3 |
+| [v3-partner-early](#v3-partner-early) | mainnet | X Layer mainnet (196) | v3 |
 
 ## binds-owners
 
@@ -506,6 +509,30 @@ Status: **fork-tested** · Network: X Layer mainnet fork · Release: v3
 
 - [templates fork check](../app/scripts/templates-fork.mts)
 
+## fails-closed-v3
+
+Fails closed on processor change; owners keep admin control. When a pinned processor's code, the circuit beacon's implementation, or the processor behind a REF-built circuit changes, guard v3 refuses ordinary transactions (error EngineNotPinned, not a reason code) instead of running the new code; owners can still schedule and cancel changes, re-pin and apply after the wait, and remove the guard by recovery. Gap: the built-in rules circuit (quiet hours, hold lock, agent caps) cannot be re-pinned (docs/THREAT-MODEL.md). REF dependencies on a different processor are covered by a unit test with mocks only.
+
+Status: **fork-tested** · Network: X Layer mainnet fork (mainnet FengceGuardV3 and FengceSetupV3) · Release: v3
+
+- [test_processorCodeChange_refusesTransactions](../contracts/test/fork/PinFailClosedV3.t.sol#L100)
+- [test_beaconImplementationChange_refusesTransactions](../contracts/test/fork/PinFailClosedV3.t.sol#L108)
+- [test_refBuiltCircuit_codeChange_refusesTransactions](../contracts/test/fork/PinFailClosedV3.t.sol#L117)
+- [test_brokenPin_scheduleAndCancelStillWork](../contracts/test/fork/PinFailClosedV3.t.sol#L154)
+- [test_brokenPin_rePinScheduledAndApplied_restoresTransactions](../contracts/test/fork/PinFailClosedV3.t.sol#L164)
+- [test_brokenPin_recoveryRemovesTheGuard](../contracts/test/fork/PinFailClosedV3.t.sol#L176)
+- [test_gap_rulesCircuitCannotBeRePinned](../contracts/test/fork/PinFailClosedV3.t.sol#L188)
+- [cross-processor REF closure, unit test with mocks: test_closureCoversRefsOnceAndAcrossProcessors](../contracts/test/unit/PinRegistry.t.sol#L122)
+
+## admin-key-delegatecall
+
+Admin key guard: a Bybit-style delegatecall from the Safe to a contract other than MultiSendCallOnly is refused by guard v3 (FengceDelegateCallDenied).
+
+Status: **fork-tested** · Network: X Layer mainnet fork (mainnet FengceGuardV3) · Release: v3
+
+- [test_delegatecallToNonAllowlistedContract_refused](../contracts/test/fork/PinFailClosedV3.t.sol#L211)
+- [templates fork check (Admin key guard)](../app/scripts/templates-fork.mts)
+
 ## v3-hold-lock
 
 Hold lock on mainnet: with a 6-hour hold lock, a 0.05 USDT0 buy went through and selling it right away is refused with code 4 (HOLD_LOCK).
@@ -524,3 +551,14 @@ Status: **mainnet** · Network: X Layer mainnet (196) · Release: v3
 
 - [step 1](https://www.oklink.com/x-layer/tx/0xa382acff9721a59f3fc4a43dee0e13c23397d08ed4c45d36caa7b57bac4d36ea)
 - [step 2](https://www.oklink.com/x-layer/tx/0x9e9115a971ee51146251464e5bebf527ebacd2dd91af35f17d11e24a9b1ce798)
+
+## v3-partner-early
+
+Partner approval on mainnet: a loosening that would wait 7 days was approved by the partner and applied at once.
+
+Status: **mainnet** · Network: X Layer mainnet (196) · Release: v3
+
+- [step 1](https://www.oklink.com/x-layer/tx/0x71992f97c770dcee236b11fce1738a96295523e4597560eb3f9b86d055181878)
+- [step 2](https://www.oklink.com/x-layer/tx/0xab3edfce4fc1f704ce3ee30b095d7219d901e3cfb73702a52e0b64e1d77ff785)
+- [step 3](https://www.oklink.com/x-layer/tx/0xc1ff8f3c3a8786fca3cc91a070aea27c796b7c59bcac8159df56b3e561b06ca2)
+- [step 4](https://www.oklink.com/x-layer/tx/0x3d7e26eacda2417e0f39ea941f2d2f11e1de0955283abbf6f91739440a009974)

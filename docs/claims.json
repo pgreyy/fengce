@@ -976,6 +976,64 @@
       ]
     },
     {
+      "id": "fails-closed-v3",
+      "claim": "Fails closed on processor change; owners keep admin control. When a pinned processor's code, the circuit beacon's implementation, or the processor behind a REF-built circuit changes, guard v3 refuses ordinary transactions (error EngineNotPinned, not a reason code) instead of running the new code; owners can still schedule and cancel changes, re-pin and apply after the wait, and remove the guard by recovery. Gap: the built-in rules circuit (quiet hours, hold lock, agent caps) cannot be re-pinned (docs/THREAT-MODEL.md). REF dependencies on a different processor are covered by a unit test with mocks only.",
+      "status": "fork-tested",
+      "network": "X Layer mainnet fork (mainnet FengceGuardV3 and FengceSetupV3)",
+      "release": "v3",
+      "evidence": [
+        {
+          "label": "test_processorCodeChange_refusesTransactions",
+          "url": "contracts/test/fork/PinFailClosedV3.t.sol#L100"
+        },
+        {
+          "label": "test_beaconImplementationChange_refusesTransactions",
+          "url": "contracts/test/fork/PinFailClosedV3.t.sol#L108"
+        },
+        {
+          "label": "test_refBuiltCircuit_codeChange_refusesTransactions",
+          "url": "contracts/test/fork/PinFailClosedV3.t.sol#L117"
+        },
+        {
+          "label": "test_brokenPin_scheduleAndCancelStillWork",
+          "url": "contracts/test/fork/PinFailClosedV3.t.sol#L154"
+        },
+        {
+          "label": "test_brokenPin_rePinScheduledAndApplied_restoresTransactions",
+          "url": "contracts/test/fork/PinFailClosedV3.t.sol#L164"
+        },
+        {
+          "label": "test_brokenPin_recoveryRemovesTheGuard",
+          "url": "contracts/test/fork/PinFailClosedV3.t.sol#L176"
+        },
+        {
+          "label": "test_gap_rulesCircuitCannotBeRePinned",
+          "url": "contracts/test/fork/PinFailClosedV3.t.sol#L188"
+        },
+        {
+          "label": "cross-processor REF closure, unit test with mocks: test_closureCoversRefsOnceAndAcrossProcessors",
+          "url": "contracts/test/unit/PinRegistry.t.sol#L122"
+        }
+      ]
+    },
+    {
+      "id": "admin-key-delegatecall",
+      "claim": "Admin key guard: a Bybit-style delegatecall from the Safe to a contract other than MultiSendCallOnly is refused by guard v3 (FengceDelegateCallDenied).",
+      "status": "fork-tested",
+      "network": "X Layer mainnet fork (mainnet FengceGuardV3)",
+      "release": "v3",
+      "evidence": [
+        {
+          "label": "test_delegatecallToNonAllowlistedContract_refused",
+          "url": "contracts/test/fork/PinFailClosedV3.t.sol#L211"
+        },
+        {
+          "label": "templates fork check (Admin key guard)",
+          "url": "app/scripts/templates-fork.mts"
+        }
+      ]
+    },
+    {
       "id": "v3-hold-lock",
       "claim": "Hold lock on mainnet: with a 6-hour hold lock, a 0.05 USDT0 buy went through and selling it right away is refused with code 4 (HOLD_LOCK).",
       "status": "mainnet",
@@ -1010,6 +1068,31 @@
         {
           "label": "step 2",
           "url": "https://www.oklink.com/x-layer/tx/0x9e9115a971ee51146251464e5bebf527ebacd2dd91af35f17d11e24a9b1ce798"
+        }
+      ]
+    },
+    {
+      "id": "v3-partner-early",
+      "claim": "Partner approval on mainnet: a loosening that would wait 7 days was approved by the partner and applied at once.",
+      "status": "mainnet",
+      "network": "X Layer mainnet (196)",
+      "release": "v3",
+      "evidence": [
+        {
+          "label": "step 1",
+          "url": "https://www.oklink.com/x-layer/tx/0x71992f97c770dcee236b11fce1738a96295523e4597560eb3f9b86d055181878"
+        },
+        {
+          "label": "step 2",
+          "url": "https://www.oklink.com/x-layer/tx/0xab3edfce4fc1f704ce3ee30b095d7219d901e3cfb73702a52e0b64e1d77ff785"
+        },
+        {
+          "label": "step 3",
+          "url": "https://www.oklink.com/x-layer/tx/0xc1ff8f3c3a8786fca3cc91a070aea27c796b7c59bcac8159df56b3e561b06ca2"
+        },
+        {
+          "label": "step 4",
+          "url": "https://www.oklink.com/x-layer/tx/0x3d7e26eacda2417e0f39ea941f2d2f11e1de0955283abbf6f91739440a009974"
         }
       ]
     }

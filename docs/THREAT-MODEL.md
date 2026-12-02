@@ -35,6 +35,24 @@ inside MultiSend batches.
 
 ## Known limits and open issues
 
+### A processor change, and the built-in rules circuit
+
+If the code behind a pinned circuit changes (its processor, the circuit beacon's implementation, or a processor its REF
+dependencies run on), PinRegistry no longer matches and guard v3 refuses the transactions that circuit checks instead of
+running the new code. The refusal is the error `EngineNotPinned(pinId)`, not one of the seven reason codes. Owners keep
+control: they can schedule and cancel changes, re-pin the policy and apply it after the wait, and remove the guard by
+recovery (`contracts/test/fork/PinFailClosedV3.t.sol`).
+
+The gap: guard v3 has one more circuit built in, the one behind quiet hours, hold lock and agent caps (NAND circuit #2,
+fixed when the guard was deployed). It cannot be re-pinned. If its processor changes, the transactions those three rules
+check stay refused, even after the policy is re-pinned, until the processor is restored or the owners remove the guard
+through the 2-day recovery. Funds are not at risk: the failure only refuses, it never lets a transaction through, and
+recovery always remains available (`test_gap_rulesCircuitCannotBeRePinned`). Roadmap: make that circuit re-pinnable.
+
+A REF dependency on a different processor is covered by a unit test with mocks only
+(`test_closureCoversRefsOnceAndAcrossProcessors` in `contracts/test/unit/PinRegistry.t.sol`); no circuit on X Layer mainnet
+has one today.
+
 ### Off-chain signatures
 
 Safe owners can sign messages that move assets without any Safe transaction (EIP-2612 `permit`, Permit2

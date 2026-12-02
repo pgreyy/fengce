@@ -332,6 +332,36 @@
         "result": "allowed: 0.05 USDT0 from the Safe to its owner (AgentExecuted)",
         "sentBy": "Fengce MCP server, pay_through_safe with signer onchainos (OKX Agentic Wallet)"
       }
+    ],
+    "partner2": [
+      {
+        "hash": "0x71992f97c770dcee236b11fce1738a96295523e4597560eb3f9b86d055181878",
+        "to": "0x637a7bee8a71a750923cd023d4666eb89a2a5208",
+        "function": "execTransaction(address,uint256,bytes,uint8,uint256,uint256,uint256,address,address,bytes)",
+        "contract": null,
+        "created": "0x637a7bee8a71a750923cd023d4666eb89a2a5208"
+      },
+      {
+        "hash": "0xab3edfce4fc1f704ce3ee30b095d7219d901e3cfb73702a52e0b64e1d77ff785",
+        "to": "0x637a7bee8a71a750923cd023d4666eb89a2a5208",
+        "function": "execTransaction(address,uint256,bytes,uint8,uint256,uint256,uint256,address,address,bytes)",
+        "contract": null,
+        "created": "0x637a7bee8a71a750923cd023d4666eb89a2a5208"
+      },
+      {
+        "hash": "0xc1ff8f3c3a8786fca3cc91a070aea27c796b7c59bcac8159df56b3e561b06ca2",
+        "to": "0x8f2bee582260df363aafae77cb2e1cdb63110941",
+        "function": "partnerApprove(address,bytes32)",
+        "contract": null,
+        "created": "0x8f2bee582260df363aafae77cb2e1cdb63110941"
+      },
+      {
+        "hash": "0x3d7e26eacda2417e0f39ea941f2d2f11e1de0955283abbf6f91739440a009974",
+        "to": "0x637a7bee8a71a750923cd023d4666eb89a2a5208",
+        "function": "execTransaction(address,uint256,bytes,uint8,uint256,uint256,uint256,address,address,bytes)",
+        "contract": null,
+        "created": "0x637a7bee8a71a750923cd023d4666eb89a2a5208"
+      }
     ]
   },
   "tiltLatchCircuitId": "8",
@@ -393,6 +423,11 @@
     "partner": {
       "partnerData": "0x967f77ff0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000f000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000054600000000000000000000000000000000000000000000000000000000000000001d83946ed296a21f4f63e90bb854fbfdcab88345b7a17e1b6fc832cf46da375db624a317dea1ea9202158bdd941581ea5fef8eff94d95cba0dd9eb5b3d3830e92000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000000000000000000000000000000000000005460000000000000000000000000779ded0c9e1022225f8e0630b35a9b54be7137360000000000000000000000006eac9821430aca193a717a7c17d68f8033d46087",
       "partnerReadyAt": "1795880419"
+    },
+    "partner2": {
+      "partner": "0x6eAC9821430aCa193a717a7C17D68f8033D46087",
+      "loosenReadyAtBeforeApproval": "1796614491",
+      "holdSecondsNow": "10800"
     }
   },
   "setupV3": "0x591E804770b0819AF1d3Ce14289215d1c3dC8dA3",

@@ -76,6 +76,10 @@ transactions on chain.
 | Quiet hours over the current UTC hour (a tightening, applied at once) | [`0xa382acff…4d36ea`](https://www.oklink.com/x-layer/tx/0xa382acff9721a59f3fc4a43dee0e13c23397d08ed4c45d36caa7b57bac4d36ea) | Applied |
 | A buy inside quiet hours, recorded with recordRefusal | [`0x9e9115a9…1ce798`](https://www.oklink.com/x-layer/tx/0x9e9115a971ee51146251464e5bebf527ebacd2dd91af35f17d11e24a9b1ce798) | Refused, code 3 (QUIET_HOURS) |
 | Partner scheduled (adding a partner is a loosening: waits 1 day) | [`0x508f9090…26a245`](https://www.oklink.com/x-layer/tx/0x508f9090d7b184fd9c46d310adeeed427f6ded6daeb9a816dea136ef9826a245) | Scheduled, ready 28 Nov 15:40 UTC |
+| Partner applied (scheduled 1 day earlier) | [`0x71992f97…181878`](https://www.oklink.com/x-layer/tx/0x71992f97c770dcee236b11fce1738a96295523e4597560eb3f9b86d055181878) | Applied |
+| Loosening scheduled: hold lock 6 h to 3 h (would wait 7 days with a partner) | [`0xab3edfce…7ff785`](https://www.oklink.com/x-layer/tx/0xab3edfce4fc1f704ce3ee30b095d7219d901e3cfb73702a52e0b64e1d77ff785) | Scheduled |
+| Partner approves it early | [`0xc1ff8f3c…b06ca2`](https://www.oklink.com/x-layer/tx/0xc1ff8f3c3a8786fca3cc91a070aea27c796b7c59bcac8159df56b3e561b06ca2) | Approved |
+| Loosening applied at once | [`0x3d7e26ea…009974`](https://www.oklink.com/x-layer/tx/0x3d7e26eacda2417e0f39ea941f2d2f11e1de0955283abbf6f91739440a009974) | Applied: hold lock 3 h |
 
 ## Milestone 2c on X Layer mainnet (Catalog install and Build your own, fresh Safe)
 
@@ -101,6 +105,27 @@ Second Safe [`0xF702253f0bad45b8a07cD7B6499eb7EcB2f4aA87`](https://www.oklink.co
 | applied | [`0x60575269…369a88`](https://www.oklink.com/x-layer/tx/0x60575269110199603a5215abc6aca1084316244e549043636a6a5febb7369a88) |  |
 | send 0.05 USDT0: Allowed | [`0x01b9db8f…c2d1ba`](https://www.oklink.com/x-layer/tx/0x01b9db8f71505d9a82615eca1fe069fe7308ea3ee007bcf55f51298a6dc2d1ba) |  |
 | send 0.5 USDT0: Refused, code 1 (recorded) | [`0x2046dca0…08f3eb`](https://www.oklink.com/x-layer/tx/0x2046dca0cc95f97b3340b5d9c4b6f41abebc961627f2d4bcf101c92e5908f3eb) |  |
+
+## Fails closed on processor change; owners keep admin control
+
+Fork tests against live X Layer state, on the mainnet FengceGuardV3 and FengceSetupV3
+([contracts/test/fork/PinFailClosedV3.t.sol](../contracts/test/fork/PinFailClosedV3.t.sol), claim [fails-closed-v3](CLAIMS.md#fails-closed-v3)). A broken pin refuses with the
+error `EngineNotPinned(pinId)`, not one of the seven reason codes.
+
+| Test | Shows | Result |
+|---|---|---|
+| [`test_processorCodeChange_refusesTransactions`](../contracts/test/fork/PinFailClosedV3.t.sol#L100) | the pinned processor's code changes: transactions are refused | pass |
+| [`test_beaconImplementationChange_refusesTransactions`](../contracts/test/fork/PinFailClosedV3.t.sol#L108) | the circuit beacon's implementation changes: refused | pass |
+| [`test_refBuiltCircuit_codeChange_refusesTransactions`](../contracts/test/fork/PinFailClosedV3.t.sol#L117) | the processor behind a REF-built circuit (Catalog #5) changes: refused | pass |
+| [`test_brokenPin_scheduleAndCancelStillWork`](../contracts/test/fork/PinFailClosedV3.t.sol#L154) | with a broken pin, owners schedule and cancel a change | pass |
+| [`test_brokenPin_rePinScheduledAndApplied_restoresTransactions`](../contracts/test/fork/PinFailClosedV3.t.sol#L164) | re-pin, schedule, apply after 1 day: transactions run again | pass |
+| [`test_brokenPin_recoveryRemovesTheGuard`](../contracts/test/fork/PinFailClosedV3.t.sol#L176) | recovery (every owner, 2 days) removes the guard | pass |
+| [`test_gap_rulesCircuitCannotBeRePinned`](../contracts/test/fork/PinFailClosedV3.t.sol#L188) | the gap: the built-in rules circuit cannot be re-pinned ([THREAT-MODEL.md](THREAT-MODEL.md)) | pass |
+
+Admin key guard: a Bybit-style delegatecall to a contract other than MultiSendCallOnly is refused,
+[`test_delegatecallToNonAllowlistedContract_refused`](../contracts/test/fork/PinFailClosedV3.t.sol#L211) (pass; claim [admin-key-delegatecall](CLAIMS.md#admin-key-delegatecall)).
+A REF dependency on a different processor is covered by a unit test with mocks only
+([`test_closureCoversRefsOnceAndAcrossProcessors`](../contracts/test/unit/PinRegistry.t.sol#L122)); no circuit on mainnet has one.
 
 ## Milestone 1 (acceptance Safe, guard v2)
 
