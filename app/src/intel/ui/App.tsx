@@ -43,11 +43,11 @@ export interface Ctx {
   provider: { request: (a: { method: string; params?: unknown[] }) => Promise<unknown> } | null;
 }
 
-export function IntelligenceApp() {
+export function IntelligenceApp({ only }: { only?: "wallets" } = {}) {
   const w = useWallet();
   const [subject, setSubject] = useState<"safe" | "account">("safe");
   const evm = (subject === "safe" && w.safe ? w.safe : w.account) ?? "";
-  const [tab, setTab] = useState<Tab>((new URLSearchParams(location.search).get("tab") as Tab) || "overview");
+  const [tab, setTab] = useState<Tab>(only ?? ((new URLSearchParams(location.search).get("tab") as Tab) || "overview"));
   const [solana, setSolanaState] = useState<{ address: string; verifiedAt: number } | null>(null);
   const [coverage, setCoverage] = useState<ChainCoverage[]>([]);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
@@ -105,13 +105,13 @@ export function IntelligenceApp() {
   }, [installed]);
 
   const run = useCallback(
-    async (only?: string[]) => {
+    async (chainsOnly?: string[]) => {
       if (!evm) return;
       setBusy(true);
       try {
         let cov = await loadCoverage(evm, solana?.address ?? null);
         for (const c of cov) {
-          if (!c.address || (only && !only.includes(c.chain))) continue;
+          if (!c.address || (chainsOnly && !chainsOnly.includes(c.chain))) continue;
           say(`${c.chain}: starting`);
           let cur = c;
           for (let i = 0; i < 2000; i++) {
@@ -156,8 +156,8 @@ export function IntelligenceApp() {
     <main className="pg w in-page">
       <div className="in-head">
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <span className="lbl">Wallet intelligence {evm ? `· ${short(evm)}` : ""}</span>
-          <h1 className="disp" style={{ fontSize: 46 }}>Intelligence</h1>
+          <span className="lbl">{only ? "Connected wallets" : "Wallet intelligence"} {evm ? `· ${short(evm)}` : ""}</span>
+          <h1 className="disp" style={{ fontSize: 46 }}>{only ? "Wallets" : "Intelligence"}</h1>
         </div>
         <div className="in-row">
           {w.account && w.safe && (
@@ -177,11 +177,11 @@ export function IntelligenceApp() {
         <b>Enforcement is X Layer only</b>, by Fengce guard v3 on a Safe you sign for. <b>Ethereum and Solana are analysis only.</b> Values are labelled observed, estimated, inferred, unsupported or unknown.
         {coverage.length > 0 && (partial ? " Coverage is partial on at least one chain: this is not a complete analysis." : "")}
       </p>
-      <div className="tabs" role="tablist" aria-label="Sections">
+      {!only && <div className="tabs" role="tablist" aria-label="Sections">
         {TABS.map(([t, l]) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{l}</button>
         ))}
-      </div>
+      </div>}
       {!w.account ? (
         <p className="body">Connect the EVM wallet you use on X Layer. The same address is analysed on Ethereum; a Solana wallet can be linked under Wallets.</p>
       ) : (

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <title>Wallets · Fengce</title>
+    <meta name="description" content="Wallets: the EVM wallet you connect, the Safe it owns, and a Solana wallet you link with a signature, with what Fengce has read from each chain." />
+    <meta property="og:title" content="Wallets · Fengce" />
+    <meta property="og:description" content="Wallets: the EVM wallet you connect, the Safe it owns, and a Solana wallet you link with a signature, with what Fengce has read from each chain." />
+    <script>
+      /* Theme before first paint: the saved choice, else the system's. */
+      (function () {
+        var t = null; try { t = localStorage.getItem("fengce-theme") || localStorage.getItem("okun-theme"); } catch (e) {} if (!t && window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches) t = "light"; if (t === "light") document.documentElement.setAttribute("data-theme", "light");
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root">
+      <main class="pg w" style="padding-top: 72px">
+        <h1>Wallets</h1>
+        <p>The EVM wallet you connect, the Safe it owns on X Layer, and a Solana wallet you can link by signing a short message. Linking moves nothing and no key leaves your wallets.</p>
+        <p>Each chain shows its coverage: what was read, from where, and what is missing. Only X Layer is enforced; Ethereum and Solana are analysis only.</p>
+      </main>
+    </div>
+    <script type="module" src="../src/pages/wallets.tsx"></script>
+  </body>
+</html>

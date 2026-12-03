@@ -126,15 +126,28 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 .nav-group { position: relative; }
 .nav-btn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--fb); font-size: 14px; color: var(--muted); padding: 6px 0; border: 0; background: none; cursor: pointer; }
 .nav-btn:hover, .nav-btn[aria-expanded="true"], .nav-btn[aria-current="page"] { color: var(--text); }
-.nav-menu { position: absolute; left: -10px; top: calc(100% + 10px); min-width: 190px; padding: 6px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); display: flex; flex-direction: column; z-index: 40; }
-.nav .nav-menu a { padding: 9px 10px; border-radius: 8px; color: var(--text); font-size: 14px; }
-.nav .nav-menu a:hover, .nav .nav-menu a:focus-visible { background: var(--raised); }
-.nav .nav-menu a[aria-current="page"] { color: var(--accent); }
-.nav .nav-menu a.sub { padding-left: 22px; color: var(--muted); }
+.nav-btn .chev { transition: transform .2s ease; }
+.nav-group[data-open] .chev { transform: rotate(180deg); }
+/* the floating panel: always in the DOM so it can fade; hidden panels are not focusable (visibility) */
+.mega { position: absolute; left: 50%; top: calc(100% + 12px); width: 340px; padding: 8px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 24px 48px -18px rgba(0,0,0,.45); z-index: 40;
+  opacity: 0; visibility: hidden; transform: translate(-50%, 6px); transition: opacity .16s ease, transform .18s ease, visibility 0s linear .18s; }
+.mega.two { width: 600px; }
+.mega::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; height: 14px; } /* hover bridge */
+.nav-group[data-open] .mega { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition: opacity .16s ease, transform .18s ease, visibility 0s; }
+.mega-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+.mega.two .mega-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.nav .mega a { display: flex; gap: 12px; align-items: flex-start; padding: 10px; border-radius: 10px; color: var(--text); }
+.nav .mega a:hover, .nav .mega a:focus-visible { background: var(--raised); outline: none; }
+.mega-ic { flex: 0 0 auto; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); }
+.nav .mega a:hover .mega-ic, .nav .mega a[aria-current="page"] .mega-ic { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.mega-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mega-tx b { font-weight: 500; font-size: 14px; color: var(--text); }
+.mega-tx span { font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+.nav .mega a.mega-foot { display: flex; justify-content: space-between; margin-top: 6px; padding: 12px 10px 6px; border-top: 1px solid var(--line); border-radius: 0; font-size: 13px; color: var(--muted); }
+.nav .mega a.mega-foot:hover { background: none; color: var(--text); }
 .sheet-group { display: flex; flex-direction: column; padding-top: 6px; }
 .sheet-group .lbl { padding: 6px 0 2px; }
 .sheet nav .sheet-group a { padding-left: 12px; }
-.sheet nav .sheet-group a.sub { padding-left: 26px; }
 .head-r { justify-self: end; display: flex; align-items: center; gap: 8px; }
 .wallet-btn { position: relative; }
 .pill.hpill { min-height: 32px; height: 32px; padding: 0 14px; font-family: var(--fm); font-size: 11px; letter-spacing: .09em; text-transform: uppercase; }

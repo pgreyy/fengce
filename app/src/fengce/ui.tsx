@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { StrictMode, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { PRODUCT_NAME, REPO, TAPE_NAME } from "../brand";
 import { checkExistingSafe, type SafeCheck } from "./addSafe";
@@ -7,7 +7,7 @@ import { chooseSafe, connect, disconnect, useWallet } from "./wallet";
 import "./styles.css";
 
 // ------------------------------------------------------------------ routes (static pages, relative links: works on DeWeb)
-export type Page = "" | "start" | "limits" | "wallet" | "tilt-shield" | "simulator" | "agents" | "docs" | "install" | "onboard" | "intelligence";
+export type Page = "" | "start" | "limits" | "wallet" | "tilt-shield" | "simulator" | "agents" | "docs" | "install" | "onboard" | "intelligence" | "wallets";
 let DEPTH = 0;
 export function href(page: Page, q?: Record<string, string>, hash?: string) {
   const base = DEPTH === 0 ? "./" : "../";
@@ -413,7 +413,7 @@ function MobileMenu({ page }: { page: Page }) {
                 <div key={n.label} className="sheet-group" role="group" aria-label={n.label}>
                   <span className="lbl">{n.label}</span>
                   {n.items.map((l) => (
-                    <a key={l.label} className={l.sub ? "sub" : undefined} href={href(l.page, l.q)} aria-current={isHere(l, page) ? "page" : undefined}>
+                    <a key={l.label} href={href(l.page, l.q, l.hash)} aria-current={isHere(l, page) ? "page" : undefined}>
                       {l.label}
                     </a>
                   ))}
@@ -435,23 +435,34 @@ function MobileMenu({ page }: { page: Page }) {
 }
 
 // ------------------------------------------------------------------ shell
-type NavLink = { label: string; page: Page; q?: Record<string, string>; sub?: boolean };
-type NavItem = { label: string; page: Page; q?: Record<string, string>; light?: boolean } | { label: string; items: NavLink[] };
+type NavIcon = "cap" | "clock" | "tilt" | "layers" | "chip" | "spark" | "wallet" | "agent" | "plus" | "shield" | "plug" | "file";
+type NavLink = { label: string; page: Page; q?: Record<string, string>; hash?: string; desc: string; icon: NavIcon };
+type NavItem = { label: string; page: Page; q?: Record<string, string>; light?: boolean } | { label: string; items: NavLink[]; cols?: 1 | 2; foot?: { label: string; page: Page } };
 const NAV: NavItem[] = [
   { label: "Intelligence", page: "intelligence" },
   {
     label: "Protection",
+    cols: 2,
     items: [
-      { label: "Limits", page: "limits" },
-      { label: "Tilt-shield", page: "tilt-shield" },
-      { label: "Recommended", page: "intelligence", q: { tab: "protection" } },
+      { label: "Max per buy", page: "limits", icon: "cap", desc: "Your Safe refuses any buy over your cap" },
+      { label: "Trades per hour", page: "limits", icon: "clock", desc: "A budget of trades per hour, counted on chain" },
+      { label: "Tilt-shield", page: "tilt-shield", icon: "tilt", desc: "Pauses buying after a burst of buys" },
+      { label: "Templates", page: "limits", icon: "layers", desc: "Admin key guard, Vault: tested on a mainnet copy only" },
+      { label: "Custom circuits", page: "limits", q: { tab: "add" }, icon: "chip", desc: "Listed TapeOut circuits; unlisted ones tested on a copy only" },
+      { label: "Recommended", page: "intelligence", q: { tab: "protection" }, icon: "spark", desc: "Limits suggested from your own history" },
     ],
+    foot: { label: "Test a limit in the Simulator", page: "simulator" },
   },
   {
     label: "Wallets",
+    cols: 2,
     items: [
-      { label: "Wallets", page: "intelligence", q: { tab: "wallets" } },
-      { label: "Agents", page: "agents", sub: true },
+      { label: "Connected wallets", page: "wallets", icon: "wallet", desc: "Your EVM wallet, Safe and a linked Solana wallet" },
+      { label: "Agents", page: "agents", icon: "agent", desc: "Per-agent daily cap, OKX Agentic Wallet" },
+      { label: "Create or connect a Safe", page: "start", icon: "plus", desc: "A new Safe with limits in one signature" },
+      { label: "My Safe", page: "wallet", icon: "shield", desc: "Installed limits and activity, read from X Layer" },
+      { label: "MCP server", page: "agents", hash: "mcp", icon: "plug", desc: "Let an agent check and pay through your Safe" },
+      { label: "Safe{Wallet} setup", page: "install", icon: "file", desc: "One batch file for any X Layer Safe" },
     ],
   },
   { label: "Simulator", page: "simulator" },
@@ -459,16 +470,51 @@ const NAV: NavItem[] = [
 ];
 const navTab = () => new URLSearchParams(location.search).get("tab");
 /** true when this entry is the page being shown (intelligence entries also compare the tab) */
-const isHere = (l: { page: Page; q?: Record<string, string> }, page: Page) =>
-  l.page === page && (l.page !== "intelligence" || (l.q?.tab ?? null) === (["protection", "wallets"].includes(navTab() ?? "") ? navTab() : null));
+const isHere = (l: { page: Page; q?: Record<string, string>; hash?: string }, page: Page) =>
+  !l.hash && l.page === page && (l.page !== "intelligence" || (l.q?.tab ?? null) === (navTab() === "protection" ? "protection" : null)) && (l.page !== "limits" || (l.q?.tab ?? null) === navTab());
 
-/** A nav group: a button that opens a list of links. Enter, Space or Down opens it; Up and Down move; Escape closes. */
-function NavGroup({ label, items, page }: { label: string; items: NavLink[]; page: Page }) {
+const ICON: Record<NavIcon, ReactNode> = {
+  cap: <path d="M4 16a8 8 0 0 1 16 0M12 16l4-5M4 19h16" />,
+  clock: <><circle cx="12" cy="12" r="8" /><path d="M12 8v4l3 2" /></>,
+  tilt: <><circle cx="12" cy="12" r="8" /><path d="M10 9v6M14 9v6" /></>,
+  layers: <path d="M12 4l8 4-8 4-8-4 8-4zM4 12l8 4 8-4M4 16l8 4 8-4" />,
+  chip: <><rect x="7" y="7" width="10" height="10" rx="1.5" /><path d="M10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3" /></>,
+  spark: <path d="M12 4l1.8 5.2L19 11l-5.2 1.8L12 18l-1.8-5.2L5 11l5.2-1.8z" />,
+  wallet: <><rect x="4" y="6" width="16" height="12" rx="2" /><path d="M15 12h2" /></>,
+  agent: <><rect x="6" y="8" width="12" height="10" rx="2" /><path d="M12 4v4M10 13h.01M14 13h.01" /></>,
+  plus: <><circle cx="12" cy="12" r="8" /><path d="M12 8v8M8 12h8" /></>,
+  shield: <path d="M12 4l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V7z" />,
+  plug: <path d="M9 4v4M15 4v4M7 8h10v3a5 5 0 0 1-10 0zM12 16v4" />,
+  file: <><path d="M7 4h7l4 4v12H7z" /><path d="M14 4v4h4" /></>,
+};
+
+/** A nav group with a floating panel. Desktop: opens on hover (with a short close delay, so a diagonal move from the
+ * trigger into the panel keeps it open), on click, and from the keyboard (Enter or Space, Down opens and moves, Up
+ * and Down move, Escape closes and returns focus). Touch never opens it by hover. */
+function NavGroup({ label, items, cols = 1, foot, page }: { label: string; items: NavLink[]; cols?: 1 | 2; foot?: { label: string; page: Page }; page: Page }) {
   const [open, setOpen] = useState(false);
   const ref = useOutside(open, setOpen);
   const btn = useRef<HTMLButtonElement>(null);
-  const links = () => [...(ref.current?.querySelectorAll<HTMLAnchorElement>(".nav-menu a") ?? [])];
+  const timer = useRef<number | undefined>(undefined);
+  const byHover = useRef(false);
+  const id = `nav-${label.toLowerCase()}`;
+  const links = () => [...(ref.current?.querySelectorAll<HTMLAnchorElement>(".mega a") ?? [])];
   const here = items.some((l) => isHere(l, page));
+  const hoverOpen = (e: ReactPointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(timer.current);
+    if (!open) byHover.current = true;
+    setOpen(true);
+  };
+  const hoverClose = (e: ReactPointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      byHover.current = false;
+      setOpen(false);
+    }, 180);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
   const onKey = (e: ReactKeyboardEvent) => {
     const ls = links();
     const i = ls.indexOf(document.activeElement as HTMLAnchorElement);
@@ -486,24 +532,33 @@ function NavGroup({ label, items, page }: { label: string; items: NavLink[]; pag
     } else if (e.key === "Tab" && open && i === ls.length - 1 && !e.shiftKey) setOpen(false);
   };
   return (
-    <div className="nav-group" ref={ref} onKeyDown={onKey}>
-      <button ref={btn} type="button" className="nav-btn" aria-haspopup="true" aria-expanded={open} aria-current={here ? "page" : undefined} onClick={() => setOpen(!open)}>
+    <div className="nav-group" ref={ref} onKeyDown={onKey} onPointerEnter={hoverOpen} onPointerLeave={hoverClose} data-open={open || undefined}>
+      <button ref={btn} type="button" className="nav-btn" aria-haspopup="true" aria-expanded={open} aria-controls={id} aria-current={here ? "page" : undefined} onClick={() => {
+          // a click right after a hover-open keeps the panel open (it would otherwise close under the cursor)
+          if (byHover.current) byHover.current = false;
+          else setOpen(!open);
+        }}>
         {label}
-        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d={open ? "M2 6.5L5 3.5L8 6.5" : "M2 3.5L5 6.5L8 3.5"} /></svg>
+        <svg className="chev" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M2 3.5L5 6.5L8 3.5" /></svg>
       </button>
-      {open && (
-        <div className="nav-menu">
+      <div id={id} className={`mega${cols === 2 ? " two" : ""}`} aria-hidden={!open}>
+        <div className="mega-grid">
           {items.map((l) => (
-            <a key={l.label} className={l.sub ? "sub" : undefined} href={href(l.page, l.q)} aria-current={isHere(l, page) ? "page" : undefined}>
-              {l.label}
+            <a key={l.label} href={href(l.page, l.q, l.hash)} tabIndex={open ? 0 : -1} aria-current={isHere(l, page) ? "page" : undefined} onClick={() => setOpen(false)}>
+              <span className="mega-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON[l.icon]}</svg></span>
+              <span className="mega-tx"><b>{l.label}</b><span>{l.desc}</span></span>
             </a>
           ))}
         </div>
-      )}
+        {foot && (
+          <a className="mega-foot" href={href(foot.page)} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>
+            {foot.label} <span aria-hidden="true">→</span>
+          </a>
+        )}
+      </div>
     </div>
   );
 }
-
 
 function Header({ page }: { page: Page }) {
   return (
@@ -515,7 +570,7 @@ function Header({ page }: { page: Page }) {
         <nav className="nav" aria-label="Main">
           {NAV.map((n) =>
             "items" in n ? (
-              <NavGroup key={n.label} label={n.label} items={n.items} page={page} />
+              <NavGroup key={n.label} label={n.label} items={n.items} cols={n.cols} foot={n.foot} page={page} />
             ) : (
               <a key={n.label} className={n.light ? "light" : undefined} href={href(n.page, n.q)} aria-current={isHere(n, page) ? "page" : undefined}>
                 {n.label}
