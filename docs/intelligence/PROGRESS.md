@@ -15,9 +15,12 @@ Branch `intelligence`. Brief: `AUDIT.md` (ground truth) and `FENGCE_SPEC.md`. De
   monitoring, agent and treasury profiles, UI at `/intelligence/` (six tabs, finding detail), nav link, Postman
   collection, Batch B validation, preview deploy and smoke pass.
 
+- Nav (Intelligence, Protection, Wallets, Simulator, Docs), Simulator route with /try redirect, readback fix, server
+  copy of analyses in Postgres.
+
 ## Next (owner)
 
-- Signed install check (clicks in VALIDATION.md), database (BLOCKERS.md), review the preview, then decide on a merge.
+- Signed install check (clicks in VALIDATION.md), review the preview, then decide on a merge.
 
 ## Code map
 
