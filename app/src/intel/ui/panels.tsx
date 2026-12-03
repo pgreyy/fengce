@@ -5,6 +5,7 @@ import { decodeFunctionResult, getAddress, parseAbi, type Address } from "viem";
 import { client } from "../../lib/chain";
 import { multiSend, ENGINE } from "../../fengce/engine";
 import { scheduleCall } from "../../fengce/v3";
+import { readInstalled } from "../../fengce/reads";
 import { chooseSafe, EXPLORER_TX, sendFromWallet, simulateSafeTx } from "../../fengce/wallet";
 import { short } from "../../fengce/ui";
 import { explain, response } from "../explain";
@@ -405,9 +406,9 @@ export function ActivityTab({ c }: { c: Ctx }) {
 
 // ------------------------------------------------------------------ Backtesting
 
-function ParamsForm({ p, set, lockTiltAfter }: { p: ReplayParams; set: (p: ReplayParams) => void; lockTiltAfter?: number | null }) {
+function ParamsForm({ p, set, lockTiltAfter, disabled }: { p: ReplayParams; set: (p: ReplayParams) => void; lockTiltAfter?: number | null; disabled?: boolean }) {
   return (
-    <div className="in-row" style={{ alignItems: "flex-end" }}>
+    <fieldset className="in-row in-fs" disabled={disabled} style={{ alignItems: "flex-end" }}>
       <label className="in-f"><span className="lbl">Max per buy (USDT0)</span><input className="field mono" inputMode="decimal" value={p.maxPerBuyUsdt0} onChange={(e) => set({ ...p, maxPerBuyUsdt0: e.target.value.trim() })} /></label>
       <label className="in-f" style={{ flex: "0 0 auto", minWidth: 0 }}>
         <span className="lbl">Tilt-shield</span>
@@ -415,7 +416,7 @@ function ParamsForm({ p, set, lockTiltAfter }: { p: ReplayParams; set: (p: Repla
       </label>
       <label className="in-f"><span className="lbl">Trips at buys per half hour ({BOUNDS.tiltAfter.min} to {BOUNDS.tiltAfter.max})</span><input className="field mono" type="number" min={BOUNDS.tiltAfter.min} max={BOUNDS.tiltAfter.max} disabled={!p.tiltOn || !!lockTiltAfter} value={p.tiltAfter} onChange={(e) => set({ ...p, tiltAfter: Number(e.target.value) })} /></label>
       <label className="in-f"><span className="lbl">Cooldown (hours)</span><input className="field mono" type="number" step="0.25" min={BOUNDS.tiltCooldownHours.min} max={BOUNDS.tiltCooldownHours.max} disabled={!p.tiltOn} value={p.tiltCooldownHours} onChange={(e) => set({ ...p, tiltCooldownHours: Number(e.target.value) })} /></label>
-    </div>
+    </fieldset>
   );
 }
 
@@ -621,7 +622,8 @@ export function ProtectionTab({ c }: { c: Ctx }) {
   const [rbSource, setRbSource] = useState("");
   const [approved, setApproved] = useState(false);
   const [state, setState] = useState<PolicyState>("draft");
-  const [tx, setTx] = useState<string | null>(null);
+  /** the last outcome of signing; a hash only when a transaction was really sent */
+  const [status, setStatus] = useState<{ ok: boolean; text: string; hash?: string } | null>(null);
   const [rb, setRb] = useState<Readback | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -638,6 +640,7 @@ export function ProtectionTab({ c }: { c: Ctx }) {
 
   const review = async () => {
     setErr("");
+    setStatus(null);
     setApproved(false);
     if (mode === "blocked") return setErr(inst ? "This Safe runs the older guard (v2): moving to v3 needs the 2-day recovery first (on /wallet)." : "Still reading the Safe.");
     const pol = { ...definition(params, c.evm, c.safe ?? "new", rec?.recommended?.policy.analysisScope ?? { chains: ["xlayer"], walletIds: [c.evm], periodStart: null, periodEnd: null }, rec?.recommended?.policy.rationaleFindingIds ?? [], Math.floor(Date.now() / 1000)) };
@@ -677,18 +680,19 @@ export function ProtectionTab({ c }: { c: Ctx }) {
   const sign = async () => {
     if (!compiled?.out.ok || !approved) return;
     const out = compiled.out;
+    const keep = params; // the form keeps these on cancel or error
+    const sent: string[] = [];
     setBusy(true);
     setErr("");
+    setStatus(null);
     try {
       let safe = c.safe;
-      let hash: string | null = null;
       if (compiled.mode === "create") {
         const s = await client.call({ account: c.account!, to: ENGINE.safeFactory, data: out.tx!.data });
         safe = getAddress(decodeFunctionResult({ abi: factoryAbi, functionName: "createProxyWithNonce", data: s.data! }) as Address);
         const r = await sendFromWallet(ENGINE.safeFactory, out.tx!.data);
-        hash = r.hash;
-        setTx(r.hash);
-        if (r.status !== "success") throw new Error("Creating the Safe reverted; nothing changed.");
+        sent.push(r.hash);
+        if (r.status !== "success") throw new Error("Creating the Safe reverted on chain; nothing changed.");
         // record the approved policy before the page switches to the new Safe
         await put(k.policies(safe), { policy: compiled.pol, policyHash: out.policyHash, tx: r.hash, at: Math.floor(Date.now() / 1000) });
         chooseSafe(safe);
@@ -700,20 +704,33 @@ export function ProtectionTab({ c }: { c: Ctx }) {
           const sim = await simulateSafeTx(c.account!, safe!, t);
           if (!sim.ok) throw new Error(plainReason(sim.reason.code, sim.reason.text));
           const r = await sendFromWallet(safe!, sim.data);
-          hash = r.hash;
-          setTx(r.hash);
+          sent.push(r.hash);
           if (r.status !== "success") throw new Error("The transaction reverted on chain; this change did not apply.");
         }
       }
-      setState("installation_pending");
-      await put(k.policies(safe!), { policy: compiled.pol, policyHash: out.policyHash, tx: hash, at: Math.floor(Date.now() / 1000) });
-      const back = await readBack(safe!, compiled.pol.parameters, out.calls.filter((x) => x.schedule).length);
+      await put(k.policies(safe!), { policy: compiled.pol, policyHash: out.policyHash, tx: sent[sent.length - 1], at: Math.floor(Date.now() / 1000) });
+      const scheduled = out.calls.some((x) => x.schedule);
+      // success: clear the review, reset the form to what the Safe now runs, refresh the readback
+      setCompiled(null);
+      setApproved(false);
+      setStatus({ ok: true, text: compiled.mode === "create" ? "Safe created" : scheduled ? "Change sent; the loosening applies after one day" : "Change sent", hash: sent[sent.length - 1] });
+      const fresh = await readInstalled(safe!).catch(() => null);
+      setP(fresh && fresh.engine === "v3" && fresh.v3 && fresh.maxPerBuy !== null ? { maxPerBuyUsdt0: D(fresh.maxPerBuy.toString()).div(1e6).toFixed(), tiltOn: fresh.v3.rules.tiltOn, tiltAfter: fresh.v3.tilt?.tripAt ?? keep.tiltAfter, tiltCooldownHours: fresh.v3.rules.tiltCooldown / 3600 } : keep);
+      const back = await readBack(safe!, compiled.pol.parameters, scheduled ? 1 : 0);
       setRbSource(`the policy you approved and signed (hash ${short(out.policyHash, 6)})`);
       setRb(back);
       setState(back.state);
       await c.refreshInstalled();
     } catch (e) {
-      setErr((e as Error).message.split("\n")[0]);
+      // cancel or error: clear the review, keep the form values, one plain line; a hash only if something was sent
+      const m = (e as { shortMessage?: string }).shortMessage ?? (e as Error).message ?? "";
+      const cancelled = (e as { code?: number }).code === 4001 || /reject|denied|cancel/i.test(m);
+      setCompiled(null);
+      setApproved(false);
+      setP(keep);
+      setState("draft");
+      const text = cancelled ? "Cancelled in wallet" : m.split("\n")[0];
+      setStatus(sent.length ? { ok: false, text: `${sent.length} of the changes sent, then: ${text}`, hash: sent[sent.length - 1] } : { ok: false, text });
     } finally {
       setBusy(false);
     }
@@ -800,7 +817,7 @@ export function ProtectionTab({ c }: { c: Ctx }) {
         </Sec>
       )}
       <Sec title={mode === "create" ? "Create a Safe with these limits" : mode === "install" ? "Install on this Safe" : mode === "change" ? "Change the installed limits" : "Install"}>
-        <ParamsForm p={params} set={edit} lockTiltAfter={mode === "change" ? inst?.v3?.tilt?.tripAt : null} />
+        <ParamsForm p={params} set={edit} disabled={busy} lockTiltAfter={mode === "change" ? inst?.v3?.tilt?.tripAt : null} />
         <p className="small">
           {mode === "create" && "No Safe is chosen: this creates a new Safe owned by your wallet, with guard v3 and these limits in one transaction."}
           {mode === "install" && "Installs guard v3 and these limits on the chosen Safe in one Safe transaction."}
@@ -829,12 +846,18 @@ export function ProtectionTab({ c }: { c: Ctx }) {
             )}
             {compiled.mode === "change" && compiled.out.calls.length > 1 && <p className="small">Each change is its own transaction: your wallet asks for {compiled.out.calls.length} signatures.</p>}
             {compiled.out.notes.map((n) => <p key={n} className="small">{n}</p>)}
-            <label className="small"><input type="checkbox" checked={approved} disabled={!compiled.sim?.ok} onChange={(e) => setApproved(e.target.checked)} /> I reviewed these limits. They apply to X Layer only and I sign them in my wallet.</label>
+            <label className="small"><input type="checkbox" checked={approved} disabled={!compiled.sim?.ok || busy} onChange={(e) => setApproved(e.target.checked)} /> I reviewed these limits. They apply to X Layer only and I sign them in my wallet.</label>
             <div className="in-row">
-              <button type="button" className="pill accent" disabled={!approved || busy || !compiled.sim?.ok} onClick={sign}>{busy ? "Waiting for your wallet…" : "Sign in my wallet"}</button>
-              {tx && <a className="small mono" href={EXPLORER_TX(tx)} target="_blank" rel="noreferrer">{short(tx)}</a>}
+              <button type="button" className="pill accent" disabled={!approved || busy || !compiled.sim?.ok} onClick={sign}>{busy ? "Waiting for confirmation" : "Sign in my wallet"}</button>
             </div>
           </div>
+        )}
+        {busy && <p className="small" aria-live="polite">Waiting for confirmation</p>}
+        {!busy && status && (
+          <p className={status.ok ? "small" : "err"} aria-live="polite">
+            {status.text}
+            {status.hash && <> · <a className="mono" href={EXPLORER_TX(status.hash)} target="_blank" rel="noreferrer">View on OKLink {short(status.hash)}</a></>}
+          </p>
         )}
         {err && <p className="err">{err}</p>}
       </Sec>
