@@ -574,6 +574,19 @@ function Trace({ r }: { r: ReplayResult }) {
 
 // ------------------------------------------------------------------ Protection
 
+/** What the owner signs. Install: one batch (no Fengce guard yet). Change: one direct Safe transaction per call,
+ * because guard v3 refuses any guard or Safe settings call inside a batch (FengceInnerAdminDenied). */
+const safeTxs = (mode: "install" | "change", calls: { to: Address; data: `0x${string}`; value: bigint; label: string }[]) =>
+  mode === "install" ? [{ ...multiSend(calls), label: "install" }] : calls.map((x) => ({ to: x.to, data: x.data, operation: 0 as const, label: x.label }));
+
+/** One plain sentence for a refusal, instead of the raw error name. */
+const plainReason = (code: string, text: string) =>
+  ({
+    FengceInnerAdminDenied: "The guard does not accept limit changes inside a batch. Reload the page and try again; each change is then signed on its own.",
+    WAIT: "This loosens a limit, so it has to be scheduled and applies after one day.",
+    FengceNotOwner: "Only an owner of this Safe can make this change. Connect the owner wallet.",
+  })[code] ?? `The Safe would refuse this change (${text}). Try a smaller step, or change it on the Limits page.`;
+
 const factoryAbi = parseAbi(["function createProxyWithNonce(address singleton, bytes initializer, uint256 saltNonce) returns (address proxy)"]);
 const STATE_TEXT: Partial<Record<PolicyState, string>> = {
   draft: "Draft",
@@ -645,13 +658,17 @@ export function ProtectionTab({ c }: { c: Ctx }) {
         sim = { ok: true };
       } else {
         const calls = out.calls.map((x) => (x.schedule ? scheduleCall(x) : x));
-        if (calls.length) {
-          const r = await simulateSafeTx(c.account!, c.safe!, multiSend(calls));
-          sim = r.ok ? { ok: true } : { ok: false, reason: r.reason.text };
-        } else sim = { ok: true };
+        sim = { ok: true };
+        for (const t of safeTxs(mode, calls)) {
+          const r = await simulateSafeTx(c.account!, c.safe!, t);
+          if (!r.ok) {
+            sim = { ok: false, reason: `${t.label === "install" ? "" : `${t.label}: `}${plainReason(r.reason.code, r.reason.text)}` };
+            break;
+          }
+        }
       }
     } catch (e) {
-      sim = { ok: false, reason: (e as Error).message.split("\n")[0] };
+      sim = { ok: false, reason: plainReason("", (e as Error).message.split("\n")[0]) };
     }
     setCompiled({ out, pol, mode, sim });
     setState(sim.ok ? "awaiting_user_approval" : "failed");
@@ -678,12 +695,15 @@ export function ProtectionTab({ c }: { c: Ctx }) {
       } else {
         const calls = out.calls.map((x) => (x.schedule ? scheduleCall(x) : x));
         if (!calls.length) throw new Error("Nothing to change.");
-        const sim = await simulateSafeTx(c.account!, safe!, multiSend(calls));
-        if (!sim.ok) throw new Error(`The simulation now fails: ${sim.reason.text}`);
-        const r = await sendFromWallet(safe!, sim.data);
-        hash = r.hash;
-        setTx(r.hash);
-        if (r.status !== "success") throw new Error("The transaction reverted; nothing changed.");
+        // one signature per transaction; each is simulated again right before it is sent
+        for (const t of safeTxs(compiled.mode as "install" | "change", calls)) {
+          const sim = await simulateSafeTx(c.account!, safe!, t);
+          if (!sim.ok) throw new Error(plainReason(sim.reason.code, sim.reason.text));
+          const r = await sendFromWallet(safe!, sim.data);
+          hash = r.hash;
+          setTx(r.hash);
+          if (r.status !== "success") throw new Error("The transaction reverted on chain; this change did not apply.");
+        }
       }
       setState("installation_pending");
       await put(k.policies(safe!), { policy: compiled.pol, policyHash: out.policyHash, tx: hash, at: Math.floor(Date.now() / 1000) });
@@ -807,6 +827,7 @@ export function ProtectionTab({ c }: { c: Ctx }) {
             {compiled.out.calls.length > 0 && (
               <ul className="in-list">{compiled.out.calls.map((x, i) => <li key={i}>{x.label} {x.schedule ? <Lab s="change_pending" t="scheduled, 1 day" /> : <Lab s="" t="direct" />}</li>)}</ul>
             )}
+            {compiled.mode === "change" && compiled.out.calls.length > 1 && <p className="small">Each change is its own transaction: your wallet asks for {compiled.out.calls.length} signatures.</p>}
             {compiled.out.notes.map((n) => <p key={n} className="small">{n}</p>)}
             <label className="small"><input type="checkbox" checked={approved} disabled={!compiled.sim?.ok} onChange={(e) => setApproved(e.target.checked)} /> I reviewed these limits. They apply to X Layer only and I sign them in my wallet.</label>
             <div className="in-row">
