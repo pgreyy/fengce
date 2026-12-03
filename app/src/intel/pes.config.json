@@ -1,0 +1,19 @@
+{
+  "version": "pes-1",
+  "weights": {
+    "riskCoverage": 0.25,
+    "legitimateActivityPreservation": 0.25,
+    "evidenceStrength": 0.2,
+    "robustness": 0.15,
+    "enforceability": 0.15
+  },
+  "evidence": { "insufficient": null, "low": 35, "medium": 65, "high": 90, "partialCoveragePenalty": 15 },
+  "target": {
+    "outsizedMultiple": 2,
+    "outsizedLookback": 10,
+    "outsizedMinPrior": 5,
+    "burstBuysPerHalfHour": 4
+  },
+  "robustness": { "minEvaluated": 10, "capVariants": [0.75, 1.25], "tiltAfterVariants": [-1, 1] },
+  "notes": "Spec sections 12 and 17. Weights are product hypotheses to calibrate with real replay outcomes. A score is shown only when every component can be computed."
+}

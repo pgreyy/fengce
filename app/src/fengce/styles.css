@@ -114,11 +114,27 @@ input[type="range"] { width: 100%; accent-color: var(--accent); }
 
 /* header */
 .head { position: sticky; top: 0; z-index: 30; background: var(--navbg); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-.head-in { max-width: 1360px; margin: 0 auto; padding: 0 28px; min-height: var(--headH); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 36px; }
+.head-in { max-width: 1360px; margin: 0 auto; padding: 0 28px; min-height: var(--headH); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 36px; }
+.head-in > .lockup { justify-self: start; }
+.head-in > .nav { justify-self: center; }
 .lockup { display: flex; align-items: center; gap: 8px; justify-self: start; color: var(--text); }
 .nav { display: flex; gap: 26px; flex-wrap: wrap; justify-content: flex-start; }
 .nav a { font-family: var(--fb); font-size: 14px; color: var(--muted); padding: 6px 0; }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--text); }
+.nav { align-items: center; }
+.nav a.light { color: color-mix(in srgb, var(--muted) 70%, transparent); font-size: 13px; }
+.nav-group { position: relative; }
+.nav-btn { display: inline-flex; align-items: center; gap: 6px; font-family: var(--fb); font-size: 14px; color: var(--muted); padding: 6px 0; border: 0; background: none; cursor: pointer; }
+.nav-btn:hover, .nav-btn[aria-expanded="true"], .nav-btn[aria-current="page"] { color: var(--text); }
+.nav-menu { position: absolute; left: -10px; top: calc(100% + 10px); min-width: 190px; padding: 6px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); display: flex; flex-direction: column; z-index: 40; }
+.nav .nav-menu a { padding: 9px 10px; border-radius: 8px; color: var(--text); font-size: 14px; }
+.nav .nav-menu a:hover, .nav .nav-menu a:focus-visible { background: var(--raised); }
+.nav .nav-menu a[aria-current="page"] { color: var(--accent); }
+.nav .nav-menu a.sub { padding-left: 22px; color: var(--muted); }
+.sheet-group { display: flex; flex-direction: column; padding-top: 6px; }
+.sheet-group .lbl { padding: 6px 0 2px; }
+.sheet nav .sheet-group a { padding-left: 12px; }
+.sheet nav .sheet-group a.sub { padding-left: 26px; }
 .head-r { justify-self: end; display: flex; align-items: center; gap: 8px; }
 .wallet-btn { position: relative; }
 .pill.hpill { min-height: 32px; height: 32px; padding: 0 14px; font-family: var(--fm); font-size: 11px; letter-spacing: .09em; text-transform: uppercase; }

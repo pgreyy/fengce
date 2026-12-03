@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <title>Intelligence · Fengce</title>
+    <meta name="description" content="Wallet intelligence: what your wallet did on X Layer, Ethereum and Solana, the patterns in it, and which limits your Safe can enforce on X Layer." />
+    <meta property="og:title" content="Intelligence · Fengce" />
+    <meta property="og:description" content="Wallet intelligence: what your wallet did on X Layer, Ethereum and Solana, the patterns in it, and which limits your Safe can enforce on X Layer." />
+    <script>
+      /* Theme before first paint: the saved choice, else the system's. */
+      (function () {
+        var t = null; try { t = localStorage.getItem("fengce-theme") || localStorage.getItem("okun-theme"); } catch (e) {} if (!t && window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches) t = "light"; if (t === "light") document.documentElement.setAttribute("data-theme", "light");
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root">
+      <main class="pg w" style="padding-top: 72px">
+        <h1>Wallet intelligence</h1>
+        <p>Connect an EVM wallet. Fengce reads its activity on X Layer and Ethereum, and optionally a Solana wallet you link with a signature. It rebuilds trades with FIFO accounting, shows each metric with its method, coverage and sample size, and lists observable patterns.</p>
+        <p>Recommended limits are replayed against your own history and scored before you approve them. Only X Layer is enforced, by Fengce guard v3 on a Safe you sign for; Ethereum and Solana are analysis only.</p>
+      </main>
+    </div>
+    <script type="module" src="../src/pages/intelligence.tsx"></script>
+  </body>
+</html>

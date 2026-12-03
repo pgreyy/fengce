@@ -292,4 +292,4 @@ function Try() {
   );
 }
 
-mount("try", 1, <Try />);
+mount("simulator", 1, <Try />);
