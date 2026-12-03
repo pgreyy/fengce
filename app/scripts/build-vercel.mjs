@@ -7,7 +7,7 @@ import { build } from "vite";
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const out = resolve(process.env.VERCEL_OUTPUT ?? resolve(app, "../.vercel/output"));
-const FUNCTIONS = ["catalog", "circuit", "safe", "simulate", "install", "preflight"];
+const FUNCTIONS = ["catalog", "circuit", "safe", "simulate", "install", "preflight", "intelligence"];
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
@@ -48,6 +48,7 @@ writeFileSync(
         { src: "^/(?!api/)(.*)$", has: [{ type: "host", value: "getokun.vercel.app" }], status: 308, headers: { Location: "https://fengce.greyy.cc/$1" } },
         { src: "^/api/circuit/([^/]+)/([^/]+)/?$", dest: "/api/circuit?processor=$1&id=$2" },
         { src: "^/api/safe/([^/]+)/?$", dest: "/api/safe?address=$1" },
+        { src: "^/api/intelligence(?:/(.*?))?/?$", dest: "/api/intelligence?route=$1" },
         // Safe{Wallet} reads the manifest and icon from its own origin when the app is added as a custom app
         { src: "^/(manifest\\.json|favicon\\.svg)$", headers: { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET", "Access-Control-Allow-Headers": "X-Requested-With, content-type, Authorization" }, continue: true },
         { handle: "filesystem" },
@@ -57,5 +58,5 @@ writeFileSync(
     2,
   ),
 );
-writeFileSync(resolve(out, "builds.json"), JSON.stringify({ target: "production", argv: [], builds: [] }, null, 2));
+writeFileSync(resolve(out, "builds.json"), JSON.stringify({ target: process.env.VERCEL_TARGET ?? "production", argv: [], builds: [] }, null, 2));
 console.log(`Build Output written to ${out}: static (${FUNCTIONS.length} functions)`);

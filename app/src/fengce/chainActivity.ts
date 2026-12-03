@@ -94,7 +94,7 @@ function writeCache(safe: Address, c: Cache) {
  * first, then 16 points inside each interval still open), so a Safe with any number of transactions takes about five
  * round trips. The search starts at the Fengce v2 deploy block (or after the last block cached for this Safe), and the
  * results are cached in this browser, so a second visit only looks at new blocks. */
-async function executionBlocks(safe: Address, head: bigint, limit: number, countAt: (b: bigint) => Promise<bigint> = (b) => nonceAt(safe, b), cacheId = safe as string, from: bigint = DEPLOY_BLOCK, minNonce = 0n): Promise<{ nonce: bigint; block: bigint }[]> {
+export async function executionBlocks(safe: Address, head: bigint, limit: number, countAt: (b: bigint) => Promise<bigint> = (b) => nonceAt(safe, b), cacheId = safe as string, from: bigint = DEPLOY_BLOCK, minNonce = 0n): Promise<{ nonce: bigint; block: bigint }[]> {
   const cache = readCache(cacheId as Address);
   const probes = new Map<bigint, bigint>(); // block -> count after that block
   // at most 24 probes in flight: enough for one round trip per round, below the public RPCs' rate limits
@@ -162,7 +162,7 @@ async function executionBlocks(safe: Address, head: bigint, limit: number, count
 }
 
 /** The transaction in `block` that used Safe nonce `nonce` (SafeL2 logs carry the nonce in additionalInfo). */
-async function txForNonce(safe: Address, block: bigint, nonce: bigint): Promise<Hex | null> {
+export async function txForNonce(safe: Address, block: bigint, nonce: bigint): Promise<Hex | null> {
   const logs = await client.getLogs({ address: safe, fromBlock: block, toBlock: block });
   const txs = [...new Set(logs.filter((l) => l.topics[0] === EXEC_OK || l.topics[0] === EXEC_FAIL).map((l) => l.transactionHash!))];
   if (txs.length <= 1) return txs[0] ?? null;
