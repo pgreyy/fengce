@@ -37,3 +37,21 @@ One line each: the decision, then the reason.
 - No database could be attached (see BLOCKERS.md). Analysis state lives in the browser (IndexedDB). `intel/server/db.ts` uses Postgres automatically once `DATABASE_URL` or `POSTGRES_URL` exists.
 - Challenges are HMAC-signed tokens (domain, nonce, 10-minute expiry, action, both addresses). Nonces are single use: Postgres when present, otherwise the function instance's memory.
 - No LLM: no model key is configured, so all text comes from templates (`intel/explain.ts`).
+
+## Batch B: policy, replay, scoring
+
+- One installable policy type, `fengce.v3.trader_limits` (max per buy plus Tilt-shield), schema `fengce-intel-policy/1`. The compiler emits exactly what the existing app sends (`createSafeV3Calldata`, `v3InstallCalls`, `v3ChangeCalls`); no new contract or circuit was needed.
+- The validator rejects any policy that needs another chain, PnL or prices, or an external dependency. Rolling spend cap, recipient allowlist and combined policies are listed as "Not enforceable yet"; admin key guard, Vault and unlisted circuits as "Tested on a mainnet copy only"; a loss cooldown is "Analysis only" (Tilt-shield counts buys, it does not know profit or loss).
+- Changing Tilt-shield's buy count after install is rejected: the current change flow keeps it. Loosening a limit is scheduled (1-day wait), tightening applies at once, as the guard does it.
+- The replay follows guard v3: a refused transaction changes no state; the counter is per fixed UTC half hour; the buy that reaches the count is allowed and trips the latch; swaps through other routers and undecodable calls are "unevaluable", not refused.
+- Parity check: the demo Safe's 8 real guard v3 decisions on X Layer (allowed swaps, a code 1 refusal, 4 buys with the 4th tripping, a code 5 pause, a buy after the cooldown) all match the replay. Exposed as `GET /api/intelligence/parity` and a button on Backtesting.
+- The deployments file's `tiltTrippedAt` (1795771817) differs from the on-chain Alarm (1795772016, which the replay reproduces). The JSON is stale; it was not edited (deployments are frozen).
+- PES weights in `app/src/intel/pes.config.json`: risk coverage 25, legitimate activity kept 25, evidence 20, robustness 15, enforceability 15. If any component cannot be computed, the score is "not evaluable" rather than a partial number.
+- Recommendations: caps at the 75th, 90th and 95th percentile of X Layer USDT0 buys (all chains, marked illustrative, when there are fewer than 5); identical caps are merged into one candidate. Tilt-shield count is the 95th percentile of buys per half hour plus one; cooldown 6 hours.
+- Lifecycle: "active" only when every value read back from X Layer matches the approved policy; "triggered" when Tilt-shield is tripped now; a scheduled loosening shows "change pending".
+- Monitoring and profiles are thin: counts, a 7-day versus prior-30-day drift of buy size, and suggestions that are never applied.
+
+## Deploy and validation
+
+- The Vercel project is not connected to Git, so the preview is a prebuilt CLI deploy (`VERCEL_TARGET=preview`), not a Git build.
+- No demo signer: the app has no owner key configured (the MCP agent key is not an owner), so nothing was signed. Install and readback were validated read-only against the demo Safe; the owner's clicks are in VALIDATION.md.

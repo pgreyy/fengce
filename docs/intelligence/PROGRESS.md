@@ -11,17 +11,17 @@ Branch `intelligence`. Brief: `AUDIT.md` (ground truth) and `FENGCE_SPEC.md`. De
   Solana linking; `/api/intelligence` (history, prices, xlayer/tx, challenge, verify, link, unlink, analyze); Batch A
   validation.
 
-## In progress
+- Batch B: policy schema and compiler, replay, parity check (8/8), PES, recommendations, install and readback,
+  monitoring, agent and treasury profiles, UI at `/intelligence/` (six tabs, finding detail), nav link, Postman
+  collection, Batch B validation, preview deploy and smoke pass.
 
-- Batch B: policy schema and compiler, replay, parity check, PES, recommendations, install and readback, monitoring,
-  agent and treasury profiles, UI.
+## Next (owner)
 
-## Next
-
-- Postman collection, production build once, preview deploy, smoke pass, final report.
+- Signed install check (clicks in VALIDATION.md), database (BLOCKERS.md), review the preview, then decide on a merge.
 
 ## Code map
 
 - `app/src/intel/`: shared deterministic modules (types, num, limiter, accounting, metrics, findings, explain,
-  pipeline, ingest, store); `adapters/` (xlayer, xlayerDiscover); `server/` (okx, auth, db, routesB).
+  pipeline, ingest, store, policy, replay, parity, pes, recommend, monitor, profiles, verify); `ui/` (App, panels,
+  intel.css); `adapters/` (xlayer, xlayerDiscover); `server/` (okx, auth, db, routesB).
 - `app/api-src/intelligence.ts`: one Vercel function for `/api/intelligence/*` (routed in `scripts/build-vercel.mjs`).

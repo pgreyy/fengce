@@ -1,0 +1,723 @@
+{
+ "info": {
+  "name": "Fengce intelligence API",
+  "description": "Every route under /api/intelligence. Set base to the deployment. events holds the demo Safe's six real X Layer buys (from /xlayer/tx); replace it with events from your own wallet. Enforcement is X Layer only; Ethereum and Solana are analysis only.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "Batch A: data",
+   "item": [
+    {
+     "name": "Index",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{base}}/api/intelligence",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence"
+       ],
+       "query": []
+      },
+      "description": "Routes, which providers are configured (no values), and the enforcement statement."
+     }
+    },
+    {
+     "name": "History (OnchainOS, one chunk)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{base}}/api/intelligence/history?chain=ethereum&address=0x6eAC9821430aCa193a717a7C17D68f8033D46087&begin={{beginMs}}&end={{endMs}}",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "history"
+       ],
+       "query": [
+        {
+         "key": "chain",
+         "value": "ethereum"
+        },
+        {
+         "key": "address",
+         "value": "0x6eAC9821430aCa193a717a7C17D68f8033D46087"
+        },
+        {
+         "key": "begin",
+         "value": "{{beginMs}}"
+        },
+        {
+         "key": "end",
+         "value": "{{endMs}}"
+        }
+       ]
+      },
+      "description": "One page of wallet history from OnchainOS, normalised. begin and end in ms, at most 60 days apart, at most 178 days back. Pass cursor for the next page."
+     }
+    },
+    {
+     "name": "Prices (daily closes)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{base}}/api/intelligence/prices?chain=xlayer&token=0xe538905cf8410324e03a5a23c1c177a474d59b2b&from=1795700000&to=1795900000",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "prices"
+       ],
+       "query": [
+        {
+         "key": "chain",
+         "value": "xlayer"
+        },
+        {
+         "key": "token",
+         "value": "0xe538905cf8410324e03a5a23c1c177a474d59b2b"
+        },
+        {
+         "key": "from",
+         "value": "1795700000"
+        },
+        {
+         "key": "to",
+         "value": "1795900000"
+        }
+       ]
+      },
+      "description": "Daily closing prices from OnchainOS candles (estimated values)."
+     }
+    },
+    {
+     "name": "X Layer transaction, normalised",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{base}}/api/intelligence/xlayer/tx?hash=0xafb795f9f4c86f301734f61e6f282bf3cc528125b8351c0858c6bfce2af217b6&address=0x637A7BEe8a71A750923Cd023d4666eb89A2a5208",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "xlayer",
+        "tx"
+       ],
+       "query": [
+        {
+         "key": "hash",
+         "value": "0xafb795f9f4c86f301734f61e6f282bf3cc528125b8351c0858c6bfce2af217b6"
+        },
+        {
+         "key": "address",
+         "value": "0x637A7BEe8a71A750923Cd023d4666eb89A2a5208"
+        }
+       ]
+      },
+      "description": "Decodes one X Layer receipt into canonical events for the wallet."
+     }
+    },
+    {
+     "name": "Challenge (EVM)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"action\": \"analyze-evm\", \"chain\": \"evm\", \"address\": \"0x6eAC9821430aCa193a717a7C17D68f8033D46087\", \"evm\": \"0x6eAC9821430aCa193a717a7C17D68f8033D46087\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "url": {
+       "raw": "{{base}}/api/intelligence/challenge",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "challenge"
+       ]
+      },
+      "description": "A one-time message to sign with personal_sign. Valid 10 minutes."
+     }
+    },
+    {
+     "name": "Verify",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"token\":\"{{token}}\",\"signature\":\"{{signature}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "url": {
+       "raw": "{{base}}/api/intelligence/verify",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "verify"
+       ]
+      },
+      "description": "Checks the signature for a challenge (once only). Returns a 24-hour session for an EVM wallet. Sign the message from Challenge in your wallet and paste token and signature."
+     }
+    },
+    {
+     "name": "Link Solana",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"session\":\"{{session}}\",\"token\":\"{{solToken}}\",\"signature\":\"{{solSignature}}\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "url": {
+       "raw": "{{base}}/api/intelligence/link",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "link"
+       ]
+      },
+      "description": "Needs an EVM session and a link-solana challenge (chain solana) signed by the Solana wallet (base58 signature)."
+     }
+    },
+    {
+     "name": "Unlink Solana",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"session\":\"{{session}}\",\"chain\":\"solana\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "url": {
+       "raw": "{{base}}/api/intelligence/unlink",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "unlink"
+       ]
+      },
+      "description": "Removes the link for the session's EVM wallet."
+     }
+    },
+    {
+     "name": "Analyze",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"wallet\":\"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\",\"events\":{{events}},\"prices\":{},\"coverage\":[{\"chain\":\"xlayer\",\"address\":\"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\",\"status\":\"partial\",\"fromTimestamp\":null,\"toTimestamp\":null,\"lastCursor\":null,\"provider\":\"xlayer-rpc\",\"eventCount\":6,\"capped\":false,\"missingRanges\":[],\"limitations\":[],\"updatedAt\":null}]}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "url": {
+       "raw": "{{base}}/api/intelligence/analyze",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "analyze"
+       ]
+      },
+      "description": "Ledger, metrics for every window and findings from canonical events. Deterministic."
+     }
+    }
+   ]
+  },
+  {
+   "name": "Batch B: policy",
+   "item": [
+    {
+     "name": "Capabilities",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{base}}/api/intelligence/capabilities",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "capabilities"
+       ],
+       "query": []
+      },
+      "description": "What can be enforced today and how each item is labelled."
+     }
+    },
+    {
+     "name": "Replay",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"events\":{{events}},\"params\":{\"maxPerBuyUsdt0\": \"0.15\", \"tiltOn\": true, \"tiltAfter\": 4, \"tiltCooldownHours\": 6},\"scope\":\"xlayer\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "url": {
+       "raw": "{{base}}/api/intelligence/replay",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "replay"
+       ]
+      },
+      "description": "Chronological replay under guard v3 rules with the full decision trace."
+     }
+    },
+    {
+     "name": "Score (replay plus PES)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"wallet\":\"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\",\"events\":{{events}},\"prices\":{},\"coverage\":[{\"chain\":\"xlayer\",\"address\":\"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\",\"status\":\"partial\",\"fromTimestamp\":null,\"toTimestamp\":null,\"lastCursor\":null,\"provider\":\"xlayer-rpc\",\"eventCount\":6,\"capped\":false,\"missingRanges\":[],\"limitations\":[],\"updatedAt\":null}],\"params\":{\"maxPerBuyUsdt0\": \"0.15\", \"tiltOn\": true, \"tiltAfter\": 4, \"tiltCooldownHours\": 6}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "url": {
+       "raw": "{{base}}/api/intelligence/score",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "score"
+       ]
+      },
+      "description": "Replay counts and the Policy Effectiveness Score with its components."
+     }
+    },
+    {
+     "name": "Recommend",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"wallet\":\"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\",\"safe\":\"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\",\"events\":{{events}},\"prices\":{},\"coverage\":[{\"chain\":\"xlayer\",\"address\":\"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\",\"status\":\"partial\",\"fromTimestamp\":null,\"toTimestamp\":null,\"lastCursor\":null,\"provider\":\"xlayer-rpc\",\"eventCount\":6,\"capped\":false,\"missingRanges\":[],\"limitations\":[],\"updatedAt\":null}]}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "url": {
+       "raw": "{{base}}/api/intelligence/recommend",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "recommend"
+       ]
+      },
+      "description": "Candidate policies with replay, score, rationale and baselines."
+     }
+    },
+    {
+     "name": "Compile (install)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"policy\": {\"schemaVersion\": \"fengce-intel-policy/1\", \"policyId\": \"trader-limits:0x637a7bee8a71a750923cd023d4666eb89a2a5208\", \"policyVersion\": 1, \"profile\": \"trader\", \"policyType\": \"fengce.v3.trader_limits\", \"analysisScope\": {\"chains\": [\"xlayer\"], \"walletIds\": [\"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\"], \"periodStart\": null, \"periodEnd\": null}, \"enforcementScope\": {\"chain\": \"xlayer\", \"walletAddress\": \"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\", \"walletType\": \"safe\", \"adapter\": \"FengceGuardV3\"}, \"parameters\": {\"maxPerBuyUsdt0\": \"0.15\", \"tiltOn\": true, \"tiltAfter\": 4, \"tiltCooldownHours\": 6}, \"runtimeRequirements\": [\"tx.kind\", \"tx.token\", \"tx.amount\", \"block.timestamp\", \"guard.buysThisHalfHour\", \"guard.usualBuySize\", \"guard.tiltTrippedAt\"], \"externalDependencies\": [], \"rationaleFindingIds\": [], \"backtestRunId\": null, \"effectivenessScoreVersion\": null, \"limitations\": [], \"createdAt\": 1796000000}, \"mode\": \"install\", \"safe\": \"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "url": {
+       "raw": "{{base}}/api/intelligence/compile",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "compile"
+       ]
+      },
+      "description": "Calldata for the existing install flow plus summary and policy hash. Nothing is signed or sent."
+     }
+    },
+    {
+     "name": "Compile (change)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"policy\": {\"schemaVersion\": \"fengce-intel-policy/1\", \"policyId\": \"trader-limits:0x637a7bee8a71a750923cd023d4666eb89a2a5208\", \"policyVersion\": 1, \"profile\": \"trader\", \"policyType\": \"fengce.v3.trader_limits\", \"analysisScope\": {\"chains\": [\"xlayer\"], \"walletIds\": [\"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\"], \"periodStart\": null, \"periodEnd\": null}, \"enforcementScope\": {\"chain\": \"xlayer\", \"walletAddress\": \"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\", \"walletType\": \"safe\", \"adapter\": \"FengceGuardV3\"}, \"parameters\": {\"maxPerBuyUsdt0\": \"0.15\", \"tiltOn\": true, \"tiltAfter\": 4, \"tiltCooldownHours\": 6}, \"runtimeRequirements\": [\"tx.kind\", \"tx.token\", \"tx.amount\", \"block.timestamp\", \"guard.buysThisHalfHour\", \"guard.usualBuySize\", \"guard.tiltTrippedAt\"], \"externalDependencies\": [], \"rationaleFindingIds\": [], \"backtestRunId\": null, \"effectivenessScoreVersion\": null, \"limitations\": [], \"createdAt\": 1796000000}, \"mode\": \"change\", \"safe\": \"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "url": {
+       "raw": "{{base}}/api/intelligence/compile",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "compile"
+       ]
+      },
+      "description": "Reads the Safe's guard v3 values and marks each call direct (tightens) or scheduled (loosens)."
+     }
+    },
+    {
+     "name": "Compile (create)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"policy\": {\"schemaVersion\": \"fengce-intel-policy/1\", \"policyId\": \"trader-limits:0x637a7bee8a71a750923cd023d4666eb89a2a5208\", \"policyVersion\": 1, \"profile\": \"trader\", \"policyType\": \"fengce.v3.trader_limits\", \"analysisScope\": {\"chains\": [\"xlayer\"], \"walletIds\": [\"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\"], \"periodStart\": null, \"periodEnd\": null}, \"enforcementScope\": {\"chain\": \"xlayer\", \"walletAddress\": \"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\", \"walletType\": \"safe\", \"adapter\": \"FengceGuardV3\"}, \"parameters\": {\"maxPerBuyUsdt0\": \"0.15\", \"tiltOn\": true, \"tiltAfter\": 4, \"tiltCooldownHours\": 6}, \"runtimeRequirements\": [\"tx.kind\", \"tx.token\", \"tx.amount\", \"block.timestamp\", \"guard.buysThisHalfHour\", \"guard.usualBuySize\", \"guard.tiltTrippedAt\"], \"externalDependencies\": [], \"rationaleFindingIds\": [], \"backtestRunId\": null, \"effectivenessScoreVersion\": null, \"limitations\": [], \"createdAt\": 1796000000}, \"mode\": \"create\", \"owner\": \"0x6eAC9821430aCa193a717a7C17D68f8033D46087\", \"saltNonce\": \"1\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "url": {
+       "raw": "{{base}}/api/intelligence/compile",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "compile"
+       ]
+      },
+      "description": "Calldata for a new Safe with guard v3 and these limits (one signature)."
+     }
+    },
+    {
+     "name": "Compile (rejected)",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"policy\": {\"schemaVersion\": \"fengce-intel-policy/1\", \"policyId\": \"trader-limits:0x637a7bee8a71a750923cd023d4666eb89a2a5208\", \"policyVersion\": 1, \"profile\": \"trader\", \"policyType\": \"fengce.v3.trader_limits\", \"analysisScope\": {\"chains\": [\"ethereum\"], \"walletIds\": [\"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\"], \"periodStart\": null, \"periodEnd\": null}, \"enforcementScope\": {\"chain\": \"xlayer\", \"walletAddress\": \"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\", \"walletType\": \"safe\", \"adapter\": \"FengceGuardV3\"}, \"parameters\": {\"maxPerBuyUsdt0\": \"0.15\", \"tiltOn\": true, \"tiltAfter\": 4, \"tiltCooldownHours\": 6}, \"runtimeRequirements\": [\"tx.kind\", \"tx.token\", \"tx.amount\", \"block.timestamp\", \"guard.buysThisHalfHour\", \"guard.usualBuySize\", \"guard.tiltTrippedAt\"], \"externalDependencies\": [\"price-oracle\"], \"rationaleFindingIds\": [], \"backtestRunId\": null, \"effectivenessScoreVersion\": null, \"limitations\": [], \"createdAt\": 1796000000}, \"mode\": \"install\", \"safe\": \"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "url": {
+       "raw": "{{base}}/api/intelligence/compile",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "compile"
+       ]
+      },
+      "description": "A policy that needs another chain and an external price feed: rejected with reasons."
+     }
+    },
+    {
+     "name": "Installed (readback)",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{base}}/api/intelligence/installed?safe=0x637A7BEe8a71A750923Cd023d4666eb89A2a5208&maxPerBuyUsdt0=2&tiltOn=true&tiltAfter=4&tiltCooldownHours=6",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "installed"
+       ],
+       "query": [
+        {
+         "key": "safe",
+         "value": "0x637A7BEe8a71A750923Cd023d4666eb89A2a5208"
+        },
+        {
+         "key": "maxPerBuyUsdt0",
+         "value": "2"
+        },
+        {
+         "key": "tiltOn",
+         "value": "true"
+        },
+        {
+         "key": "tiltAfter",
+         "value": "4"
+        },
+        {
+         "key": "tiltCooldownHours",
+         "value": "6"
+        }
+       ]
+      },
+      "description": "Reads guard v3 from X Layer and compares each value with the policy; returns the lifecycle state."
+     }
+    },
+    {
+     "name": "Parity",
+     "request": {
+      "method": "GET",
+      "header": [],
+      "url": {
+       "raw": "{{base}}/api/intelligence/parity",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "parity"
+       ],
+       "query": []
+      },
+      "description": "Replays the demo Safe's real mainnet guard decisions and compares them one by one."
+     }
+    },
+    {
+     "name": "Monitor",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"rows\":[],\"wallet\":\"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\",\"events\":{{events}},\"prices\":{},\"coverage\":[{\"chain\":\"xlayer\",\"address\":\"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\",\"status\":\"partial\",\"fromTimestamp\":null,\"toTimestamp\":null,\"lastCursor\":null,\"provider\":\"xlayer-rpc\",\"eventCount\":6,\"capped\":false,\"missingRanges\":[],\"limitations\":[],\"updatedAt\":null}],\"cap\":\"0.15\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "url": {
+       "raw": "{{base}}/api/intelligence/monitor",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "monitor"
+       ]
+      },
+      "description": "Trigger counts, baseline drift and suggestions. rows are the Safe's activity rows (time, ok, result, reason, source)."
+     }
+    },
+    {
+     "name": "Profiles",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"events\":{{events}},\"rows\":[]}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "url": {
+       "raw": "{{base}}/api/intelligence/profiles",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "profiles"
+       ]
+      },
+      "description": "Agent and treasury findings with what can act on them."
+     }
+    }
+   ]
+  }
+ ],
+ "variable": [
+  {
+   "key": "base",
+   "value": "https://fengce-1d6q7j1a1-greyys-projects-535d9f13.vercel.app"
+  },
+  {
+   "key": "beginMs",
+   "value": "1791000000000"
+  },
+  {
+   "key": "endMs",
+   "value": "1796000000000"
+  },
+  {
+   "key": "events",
+   "value": "[{\"walletAddress\":\"0x637a7bee8a71a750923cd023d4666eb89a2a5208\",\"chain\":\"xlayer\",\"chainId\":196,\"txHash\":\"0xf0125accabbfb3b57adb4a3151ed30f814ee4c100b90acf77818cef6f9199f81\",\"blockNumber\":77024830,\"blockTimestamp\":1795793866,\"status\":\"success\",\"rawReference\":\"xlayer:receipt:0xf0125accabbfb3b57adb4a3151ed30f814ee4c100b90acf77818cef6f9199f81\",\"decoderName\":\"xlayer-receipt\",\"decoderVersion\":\"2\",\"contractOrProgram\":\"0x637a7bee8a71a750923cd023d4666eb89a2a5208\",\"feePaidBy\":\"other\",\"eventType\":\"SWAP\",\"direction\":\"self\",\"assetOut\":{\"assetId\":\"xlayer:0x779ded0c9e1022225f8e0630b35a9b54be713736\",\"symbol\":\"USDT0\",\"decimals\":6,\"rawAmount\":\"50000\",\"normalizedAmount\":\"0.05\",\"valuationStatus\":\"estimated\",\"usdValue\":\"0.04994208280573576\",\"priceTimestamp\":1795708800,\"priceSource\":\"okx:candles:1D close\"},\"assetIn\":{\"assetId\":\"xlayer:0xe538905cf8410324e03a5a23c1c177a474d59b2b\",\"symbol\":\"OKB\",\"decimals\":18,\"rawAmount\":\"599029363249083\",\"normalizedAmount\":\"0.000599029363249083\",\"valuationStatus\":\"estimated\",\"usdValue\":\"0.0496664122734123034700378018403\",\"priceTimestamp\":1795708800,\"priceSource\":\"okx:candles:1D close\"},\"protocolName\":\"Uniswap V3 SwapRouter02\",\"confidence\":\"high\",\"classificationStatus\":\"classified\",\"metadata\":{\"legs\":2,\"extraLegs\":0},\"id\":\"xlayer:0xf0125accabbfb3b57adb4a3151ed30f814ee4c100b90acf77818cef6f9199f81:0\",\"eventIndex\":0},{\"walletAddress\":\"0x637a7bee8a71a750923cd023d4666eb89a2a5208\",\"chain\":\"xlayer\",\"chainId\":196,\"txHash\":\"0x26baa17ca5b743fdaefc6c2df186f96e8aa1eb738ec5b7b5f3126a5894fd0f70\",\"blockNumber\":77002980,\"blockTimestamp\":1795772016,\"status\":\"success\",\"rawReference\":\"xlayer:receipt:0x26baa17ca5b743fdaefc6c2df186f96e8aa1eb738ec5b7b5f3126a5894fd0f70\",\"decoderName\":\"xlayer-receipt\",\"decoderVersion\":\"2\",\"contractOrProgram\":\"0x637a7bee8a71a750923cd023d4666eb89a2a5208\",\"feePaidBy\":\"other\",\"eventType\":\"SWAP\",\"direction\":\"self\",\"assetOut\":{\"assetId\":\"xlayer:0x779ded0c9e1022225f8e0630b35a9b54be713736\",\"symbol\":\"USDT0\",\"decimals\":6,\"rawAmount\":\"200000\",\"normalizedAmount\":\"0.2\",\"valuationStatus\":\"estimated\",\"usdValue\":\"0.19976833122294304\",\"priceTimestamp\":1795708800,\"priceSource\":\"okx:candles:1D close\"},\"assetIn\":{\"assetId\":\"xlayer:0xe538905cf8410324e03a5a23c1c177a474d59b2b\",\"symbol\":\"OKB\",\"decimals\":18,\"rawAmount\":\"2368541267632012\",\"normalizedAmount\":\"0.002368541267632012\",\"valuationStatus\":\"estimated\",\"usdValue\":\"0.1963792666969604949755637896492\",\"priceTimestamp\":1795708800,\"priceSource\":\"okx:candles:1D close\"},\"protocolName\":\"Uniswap V3 SwapRouter02\",\"confidence\":\"high\",\"classificationStatus\":\"classified\",\"metadata\":{\"legs\":2,\"extraLegs\":0},\"id\":\"xlayer:0x26baa17ca5b743fdaefc6c2df186f96e8aa1eb738ec5b7b5f3126a5894fd0f70:0\",\"eventIndex\":0},{\"walletAddress\":\"0x637a7bee8a71a750923cd023d4666eb89a2a5208\",\"chain\":\"xlayer\",\"chainId\":196,\"txHash\":\"0x8cbef6186d6cf148ae311bdcf112d5cf081668685f42a22efcef693f537b30be\",\"blockNumber\":77002976,\"blockTimestamp\":1795772012,\"status\":\"success\",\"rawReference\":\"xlayer:receipt:0x8cbef6186d6cf148ae311bdcf112d5cf081668685f42a22efcef693f537b30be\",\"decoderName\":\"xlayer-receipt\",\"decoderVersion\":\"2\",\"contractOrProgram\":\"0x637a7bee8a71a750923cd023d4666eb89a2a5208\",\"feePaidBy\":\"other\",\"eventType\":\"SWAP\",\"direction\":\"self\",\"assetOut\":{\"assetId\":\"xlayer:0x779ded0c9e1022225f8e0630b35a9b54be713736\",\"symbol\":\"USDT0\",\"decimals\":6,\"rawAmount\":\"200000\",\"normalizedAmount\":\"0.2\",\"valuationStatus\":\"estimated\",\"usdValue\":\"0.19976833122294304\",\"priceTimestamp\":1795708800,\"priceSource\":\"okx:candles:1D close\"},\"assetIn\":{\"assetId\":\"xlayer:0xe538905cf8410324e03a5a23c1c177a474d59b2b\",\"symbol\":\"OKB\",\"decimals\":18,\"rawAmount\":\"2368543215064101\",\"normalizedAmount\":\"0.002368543215064101\",\"valuationStatus\":\"estimated\",\"usdValue\":\"0.1963794281614411042983893910141\",\"priceTimestamp\":1795708800,\"priceSource\":\"okx:candles:1D close\"},\"protocolName\":\"Uniswap V3 SwapRouter02\",\"confidence\":\"high\",\"classificationStatus\":\"classified\",\"metadata\":{\"legs\":2,\"extraLegs\":0},\"id\":\"xlayer:0x8cbef6186d6cf148ae311bdcf112d5cf081668685f42a22efcef693f537b30be:0\",\"eventIndex\":0},{\"walletAddress\":\"0x637a7bee8a71a750923cd023d4666eb89a2a5208\",\"chain\":\"xlayer\",\"chainId\":196,\"txHash\":\"0x5594edd982868806eb3b9418b6c86feddf76dbf583e3d046f1895262cbc9f3e7\",\"blockNumber\":77002973,\"blockTimestamp\":1795772009,\"status\":\"success\",\"rawReference\":\"xlayer:receipt:0x5594edd982868806eb3b9418b6c86feddf76dbf583e3d046f1895262cbc9f3e7\",\"decoderName\":\"xlayer-receipt\",\"decoderVersion\":\"2\",\"contractOrProgram\":\"0x637a7bee8a71a750923cd023d4666eb89a2a5208\",\"feePaidBy\":\"other\",\"eventType\":\"SWAP\",\"direction\":\"self\",\"assetOut\":{\"assetId\":\"xlayer:0x779ded0c9e1022225f8e0630b35a9b54be713736\",\"symbol\":\"USDT0\",\"decimals\":6,\"rawAmount\":\"200000\",\"normalizedAmount\":\"0.2\",\"valuationStatus\":\"estimated\",\"usdValue\":\"0.19976833122294304\",\"priceTimestamp\":1795708800,\"priceSource\":\"okx:candles:1D close\"},\"assetIn\":{\"assetId\":\"xlayer:0xe538905cf8410324e03a5a23c1c177a474d59b2b\",\"symbol\":\"OKB\",\"decimals\":18,\"rawAmount\":\"2368545162498591\",\"normalizedAmount\":\"0.002368545162498591\",\"valuationStatus\":\"estimated\",\"usdValue\":\"0.1963795896261207840895166904231\",\"priceTimestamp\":1795708800,\"priceSource\":\"okx:candles:1D close\"},\"protocolName\":\"Uniswap V3 SwapRouter02\",\"confidence\":\"high\",\"classificationStatus\":\"classified\",\"metadata\":{\"legs\":2,\"extraLegs\":0},\"id\":\"xlayer:0x5594edd982868806eb3b9418b6c86feddf76dbf583e3d046f1895262cbc9f3e7:0\",\"eventIndex\":0},{\"walletAddress\":\"0x637a7bee8a71a750923cd023d4666eb89a2a5208\",\"chain\":\"xlayer\",\"chainId\":196,\"txHash\":\"0xf700d23ea538721ce771b2953ac76c340ec5e9ad8d701181a2e87fcb2c9d1f7e\",\"blockNumber\":77002970,\"blockTimestamp\":1795772006,\"status\":\"success\",\"rawReference\":\"xlayer:receipt:0xf700d23ea538721ce771b2953ac76c340ec5e9ad8d701181a2e87fcb2c9d1f7e\",\"decoderName\":\"xlayer-receipt\",\"decoderVersion\":\"2\",\"contractOrProgram\":\"0x637a7bee8a71a750923cd023d4666eb89a2a5208\",\"feePaidBy\":\"other\",\"eventType\":\"SWAP\",\"direction\":\"self\",\"assetOut\":{\"assetId\":\"xlayer:0x779ded0c9e1022225f8e0630b35a9b54be713736\",\"symbol\":\"USDT0\",\"decimals\":6,\"rawAmount\":\"200000\",\"normalizedAmount\":\"0.2\",\"valuationStatus\":\"estimated\",\"usdValue\":\"0.19976833122294304\",\"priceTimestamp\":1795708800,\"priceSource\":\"okx:candles:1D close\"},\"assetIn\":{\"assetId\":\"xlayer:0xe538905cf8410324e03a5a23c1c177a474d59b2b\",\"symbol\":\"OKB\",\"decimals\":18,\"rawAmount\":\"2368547109935484\",\"normalizedAmount\":\"0.002368547109935484\",\"valuationStatus\":\"estimated\",\"usdValue\":\"0.1963797510909997001719097042844\",\"priceTimestamp\":1795708800,\"priceSource\":\"okx:candles:1D close\"},\"protocolName\":\"Uniswap V3 SwapRouter02\",\"confidence\":\"high\",\"classificationStatus\":\"classified\",\"metadata\":{\"legs\":2,\"extraLegs\":0},\"id\":\"xlayer:0xf700d23ea538721ce771b2953ac76c340ec5e9ad8d701181a2e87fcb2c9d1f7e:0\",\"eventIndex\":0},{\"walletAddress\":\"0x637a7bee8a71a750923cd023d4666eb89a2a5208\",\"chain\":\"xlayer\",\"chainId\":196,\"txHash\":\"0xafb795f9f4c86f301734f61e6f282bf3cc528125b8351c0858c6bfce2af217b6\",\"blockNumber\":77001072,\"blockTimestamp\":1795770108,\"status\":\"success\",\"rawReference\":\"xlayer:receipt:0xafb795f9f4c86f301734f61e6f282bf3cc528125b8351c0858c6bfce2af217b6\",\"decoderName\":\"xlayer-receipt\",\"decoderVersion\":\"2\",\"contractOrProgram\":\"0x637a7bee8a71a750923cd023d4666eb89a2a5208\",\"feePaidBy\":\"other\",\"eventType\":\"SWAP\",\"direction\":\"self\",\"assetOut\":{\"assetId\":\"xlayer:0x779ded0c9e1022225f8e0630b35a9b54be713736\",\"symbol\":\"USDT0\",\"decimals\":6,\"rawAmount\":\"200000\",\"normalizedAmount\":\"0.2\",\"valuationStatus\":\"estimated\",\"usdValue\":\"0.19976833122294304\",\"priceTimestamp\":1795708800,\"priceSource\":\"okx:candles:1D close\"},\"assetIn\":{\"assetId\":\"xlayer:0xe538905cf8410324e03a5a23c1c177a474d59b2b\",\"symbol\":\"OKB\",\"decimals\":18,\"rawAmount\":\"2368880586321029\",\"normalizedAmount\":\"0.002368880586321029\",\"valuationStatus\":\"estimated\",\"usdValue\":\"0.1964074001123399753732143540189\",\"priceTimestamp\":1795708800,\"priceSource\":\"okx:candles:1D close\"},\"protocolName\":\"Uniswap V3 SwapRouter02\",\"confidence\":\"high\",\"classificationStatus\":\"classified\",\"metadata\":{\"legs\":2,\"extraLegs\":0},\"id\":\"xlayer:0xafb795f9f4c86f301734f61e6f282bf3cc528125b8351c0858c6bfce2af217b6:0\",\"eventIndex\":0}]"
+  },
+  {
+   "key": "token",
+   "value": ""
+  },
+  {
+   "key": "signature",
+   "value": ""
+  },
+  {
+   "key": "session",
+   "value": ""
+  },
+  {
+   "key": "solToken",
+   "value": ""
+  },
+  {
+   "key": "solSignature",
+   "value": ""
+  }
+ ]
+}

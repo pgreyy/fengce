@@ -7,7 +7,7 @@ import { chooseSafe, connect, disconnect, useWallet } from "./wallet";
 import "./styles.css";
 
 // ------------------------------------------------------------------ routes (static pages, relative links: works on DeWeb)
-export type Page = "" | "start" | "limits" | "wallet" | "tilt-shield" | "try" | "agents" | "docs" | "install" | "onboard";
+export type Page = "" | "start" | "limits" | "wallet" | "tilt-shield" | "try" | "agents" | "docs" | "install" | "onboard" | "intelligence";
 let DEPTH = 0;
 export function href(page: Page, q?: Record<string, string>, hash?: string) {
   const base = DEPTH === 0 ? "./" : "../";
@@ -429,6 +429,7 @@ const NAV: { page: Page; label: string }[] = [
   { page: "try", label: "Try" },
   { page: "tilt-shield", label: "Tilt-shield" },
   { page: "agents", label: "Agents" },
+  { page: "intelligence", label: "Intelligence" },
   { page: "docs", label: "Docs" },
 ];
 
