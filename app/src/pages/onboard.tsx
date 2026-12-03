@@ -11,7 +11,7 @@ function Onboard() {
     ["01 · Wallet", "OKX Wallet or MetaMask, on X Layer", <>A little OKB on X Layer pays the gas (a few cents), and 1 to 2 USDT0 to try a swap. The app adds X Layer to your wallet when you connect.</>],
     ["02 · Safe", "Connect, then Create a new Safe", <>A Safe 1.5 owned only by your wallet, made in one transaction. <StartLink className="alink accent">Connect</StartLink></>],
     ["03 · Limits", "Set max per buy and trades per hour", <>On <a className="alink" href={href("limits")}>Limits</a>, choose your numbers, press Test before you sign, then Install with one signature.</>],
-    ["04 · Try", "Swap under and over your cap", <>On <a className="alink" href={href("try")}>Try</a>, swap under your cap (it goes through), then over it (your Safe refuses, with the reason). <a className="alink" href={href("wallet")}>My wallet</a> shows both.</>],
+    ["04 · Try", "Swap under and over your cap", <>On <a className="alink" href={href("simulator")}>Try</a>, swap under your cap (it goes through), then over it (your Safe refuses, with the reason). <a className="alink" href={href("wallet")}>My wallet</a> shows both.</>],
     ["05 · Send it", "Send us your Safe address", <>Open a short GitHub issue with your Safe address (prefilled below), or send it to whoever invited you. Nothing private is in it.</>],
   ];
   return (

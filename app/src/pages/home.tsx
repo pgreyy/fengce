@@ -51,7 +51,7 @@ function Hero() {
           <p className="hero-sub">Set a max per buy and trades per hour once. Your Safe refuses anything outside them, in every app and for every agent, because the check lives in the wallet, not in an app.</p>
           <div className="hero-cta">
             <StartLink className="pill accent big" to={href("limits")}>Set my limits</StartLink>
-            <a className="pill line big" href={href("try")}>Test a limit</a>
+            <a className="pill line big" href={href("simulator")}>Test a limit</a>
           </div>
         </div>
         <div className="works">
@@ -363,7 +363,7 @@ function Closer() {
           <p className="body" style={{ maxWidth: 380, marginTop: 18 }}>One signature installs your limits. After that, every app and agent gets the same answer.</p>
           <div className="hero-cta">
             <StartLink className="pill accent big" to={href("limits")}>Set my limits</StartLink>
-            <a className="pill line big" href={href("try")}>Test a limit</a>
+            <a className="pill line big" href={href("simulator")}>Test a limit</a>
           </div>
         </div>
         <Feed />

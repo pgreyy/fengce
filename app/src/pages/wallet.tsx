@@ -149,7 +149,7 @@ function Wallet() {
           {status("Alarm on", "var(--accent)")}
           {inst?.v3 && !/^0x0{40}$/i.test(inst.v3.rules.partner) ? status(`Partner ${short(inst.v3.rules.partner)}`, "var(--allow)") : status("No partner", "var(--muted)")}
           {inst?.engine && status(inst.engine === "v3" ? "Guard v3" : "Guard v2", "var(--muted)")}
-          <a className="pill accent" href={href("try")}>Try a trade</a>
+          <a className="pill accent" href={href("simulator")}>Try a trade</a>
         </div>
       </div>
       {err && <p className="err">{err}</p>}

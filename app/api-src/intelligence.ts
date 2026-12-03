@@ -6,7 +6,7 @@ import { normalizeTx } from "../src/intel/adapters/xlayer";
 import { analyze, toJson } from "../src/intel/pipeline";
 import { CHAINS, type Chain } from "../src/intel/types";
 import { issue, readSession, verify, type Action } from "../src/intel/server/auth";
-import { dbConfigured, removeLink, saveLink } from "../src/intel/server/db";
+import { dbConfigured, loadAnalysis, removeLink, saveAnalysis, saveLink } from "../src/intel/server/db";
 import { dailyCloses, historyPage, HISTORY_CHUNK_DAYS, okxConfigured } from "../src/intel/server/okx";
 import { batchB, ROUTES_B } from "../src/intel/server/routesB";
 
@@ -19,6 +19,8 @@ const ROUTES = {
   "POST /api/intelligence/verify {token, signature}": "checks the signature once (single-use nonce); EVM returns a session",
   "POST /api/intelligence/link {session, token, signature}": "links a Solana address to the session's EVM wallet",
   "POST /api/intelligence/unlink {session, chain}": "removes a linked wallet",
+  "POST /api/intelligence/analysis/save {session, subject, snapshot}": "keeps an analysis snapshot (coverage, events, prices) for the session's wallet",
+  "POST /api/intelligence/analysis/load {session, subject}": "returns the saved snapshot, if any",
   "POST /api/intelligence/analyze {wallet, events, prices, coverage}": "ledger, metrics (all windows) and findings",
   ...ROUTES_B,
 };
@@ -83,6 +85,21 @@ export default (req: Req, res: Res) => {
         if (!s) throw new Error("a valid EVM session is required");
         await removeLink(s.evm, String(b.chain ?? "solana"));
         return { unlinked: { evm: s.evm, chain: String(b.chain ?? "solana") } };
+      }
+      if (route === "analysis/save" && m === "POST") {
+        const b = body(req);
+        const s = readSession(b.session);
+        if (!s) throw new Error("a valid EVM session is required");
+        if (!b.subject || typeof b.snapshot !== "object") throw new Error("subject and snapshot are required");
+        await saveAnalysis(s.evm, String(b.subject), b.snapshot);
+        return { saved: { owner: s.evm, subject: String(b.subject) }, stored: dbConfigured() ? "database" : "server memory" };
+      }
+      if (route === "analysis/load" && m === "POST") {
+        const b = body(req);
+        const s = readSession(b.session);
+        if (!s) throw new Error("a valid EVM session is required");
+        const r = await loadAnalysis(s.evm, String(b.subject ?? ""));
+        return { found: !!r, updatedAt: r?.updatedAt ?? null, snapshot: r?.payload ?? null, stored: dbConfigured() ? "database" : "server memory" };
       }
       if (route === "analyze" && m === "POST") {
         const b = body(req);

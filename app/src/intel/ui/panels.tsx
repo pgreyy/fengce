@@ -1,6 +1,6 @@
 // The six tabs of /intelligence. Every number comes from the deterministic modules in src/intel; the text is template
 // text. Signing happens only in the owner's wallet, after review and an explicit approval.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { decodeFunctionResult, getAddress, parseAbi, type Address } from "viem";
 import { client } from "../../lib/chain";
 import { multiSend, ENGINE } from "../../fengce/engine";
@@ -8,7 +8,7 @@ import { scheduleCall } from "../../fengce/v3";
 import { chooseSafe, EXPLORER_TX, sendFromWallet, simulateSafeTx } from "../../fengce/wallet";
 import { short } from "../../fengce/ui";
 import { explain, response } from "../explain";
-import { api } from "../ingest";
+import { api, sessionKey } from "../ingest";
 import { WINDOWS, type WindowKey } from "../metrics";
 import { monitor } from "../monitor";
 import { D, fmt } from "../num";
@@ -17,7 +17,7 @@ import { CAPABILITIES, compile, definition, validate, BOUNDS, type Compiled, typ
 import { agentProfile, treasuryProfile } from "../profiles";
 import { recommend } from "../recommend";
 import { replay, type ReplayParams, type ReplayResult } from "../replay";
-import { put, del, k } from "../store";
+import { get, put, del, k } from "../store";
 import { readBack, type Readback } from "../verify";
 import { CHAIN_LABEL, type BehaviourFinding, type ChainCoverage, type NormalizedEvent, type PolicyState } from "../types";
 import type { Ctx } from "./App";
@@ -557,6 +557,18 @@ export function ProtectionTab({ c }: { c: Ctx }) {
   const [p, setP] = useState<ReplayParams | null>(null);
   const params = p ?? (rec?.recommended?.policy.parameters as ReplayParams | undefined) ?? c.installedParams ?? { maxPerBuyUsdt0: "1", tiltOn: true, tiltAfter: 4, tiltCooldownHours: 6 };
   const [compiled, setCompiled] = useState<{ out: Compiled | Rejected; pol: PolicyDefinition; mode: "create" | "install" | "change"; sim?: { ok: boolean; reason?: string } } | null>(null);
+  // A review is valid only for the values it compiled: if the form's values change underneath it (a new analysis, a
+  // new recommendation, another Safe), the review is dropped so nothing stale can be signed.
+  const paramsKey = JSON.stringify(params);
+  useEffect(() => {
+    if (compiled && JSON.stringify(compiled.pol.parameters) !== paramsKey) {
+      setCompiled(null);
+      setApproved(false);
+      setState("draft");
+    }
+  }, [paramsKey, compiled]);
+  /** where the readback's "expected" column comes from */
+  const [rbSource, setRbSource] = useState("");
   const [approved, setApproved] = useState(false);
   const [state, setState] = useState<PolicyState>("draft");
   const [tx, setTx] = useState<string | null>(null);
@@ -615,12 +627,16 @@ export function ProtectionTab({ c }: { c: Ctx }) {
     setErr("");
     try {
       let safe = c.safe;
+      let hash: string | null = null;
       if (compiled.mode === "create") {
         const s = await client.call({ account: c.account!, to: ENGINE.safeFactory, data: out.tx!.data });
         safe = getAddress(decodeFunctionResult({ abi: factoryAbi, functionName: "createProxyWithNonce", data: s.data! }) as Address);
         const r = await sendFromWallet(ENGINE.safeFactory, out.tx!.data);
+        hash = r.hash;
         setTx(r.hash);
         if (r.status !== "success") throw new Error("Creating the Safe reverted; nothing changed.");
+        // record the approved policy before the page switches to the new Safe
+        await put(k.policies(safe), { policy: compiled.pol, policyHash: out.policyHash, tx: r.hash, at: Math.floor(Date.now() / 1000) });
         chooseSafe(safe);
       } else {
         const calls = out.calls.map((x) => (x.schedule ? scheduleCall(x) : x));
@@ -628,12 +644,14 @@ export function ProtectionTab({ c }: { c: Ctx }) {
         const sim = await simulateSafeTx(c.account!, safe!, multiSend(calls));
         if (!sim.ok) throw new Error(`The simulation now fails: ${sim.reason.text}`);
         const r = await sendFromWallet(safe!, sim.data);
+        hash = r.hash;
         setTx(r.hash);
         if (r.status !== "success") throw new Error("The transaction reverted; nothing changed.");
       }
       setState("installation_pending");
-      await put(k.policies(c.evm), { policy: compiled.pol, policyHash: out.policyHash, tx, at: Math.floor(Date.now() / 1000) });
-      const back = await readBack(safe!, params, out.calls.filter((x) => x.schedule).length);
+      await put(k.policies(safe!), { policy: compiled.pol, policyHash: out.policyHash, tx: hash, at: Math.floor(Date.now() / 1000) });
+      const back = await readBack(safe!, compiled.pol.parameters, out.calls.filter((x) => x.schedule).length);
+      setRbSource(`the policy you approved and signed (hash ${short(out.policyHash, 6)})`);
       setRb(back);
       setState(back.state);
       await c.refreshInstalled();
@@ -648,7 +666,10 @@ export function ProtectionTab({ c }: { c: Ctx }) {
     if (!c.safe) return;
     setBusy(true);
     try {
-      const back = await readBack(c.safe, params);
+      // compare with the policy approved for this Safe in this browser; the form is only a fallback, and says so
+      const saved = await get<{ policy: PolicyDefinition; policyHash: string; at: number }>(k.policies(c.safe));
+      const back = await readBack(c.safe, saved?.policy.parameters ?? params);
+      setRbSource(saved ? `the policy you approved on ${day(saved.at)} (hash ${short(saved.policyHash, 6)})` : "the values in the form above: no policy approved for this Safe is recorded in this browser");
       setRb(back);
       setState(back.state);
     } catch (e) {
@@ -761,7 +782,7 @@ export function ProtectionTab({ c }: { c: Ctx }) {
       </Sec>
       {c.safe && (
         <Sec title="Readback from X Layer" aside={<button type="button" className="pill line" disabled={busy} onClick={check}>Check now</button>}>
-          <p className="small">Active is shown only when every value below matches the Safe's guard on chain.</p>
+          <p className="small">Active is shown only when every value below matches the Safe's guard on chain.{rbSource && <> Expected values: {rbSource}.</>}</p>
           {rb && (
             <div className="in-tbl-wrap">
               <table className="in-tbl">
@@ -814,7 +835,7 @@ const b58 = (bytes: Uint8Array) => {
 };
 
 export function WalletsTab({ c }: { c: Ctx }) {
-  const [session, setSession] = useState<string | null>(() => sessionStorage.getItem(`fengce-intel-session:${c.account}`));
+  const [session, setSession] = useState<string | null>(() => localStorage.getItem(sessionKey(c.account ?? "")));
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -840,9 +861,9 @@ export function WalletsTab({ c }: { c: Ctx }) {
       if (!provider) throw new Error("No wallet provider");
       const signature = (await provider.request({ method: "personal_sign", params: [ch.message, c.account] })) as string;
       const v = await api<{ session: string }>("/verify", { body: { token: ch.token, signature } });
-      sessionStorage.setItem(`fengce-intel-session:${c.account}`, v.session);
+      localStorage.setItem(sessionKey(c.account!), v.session);
       setSession(v.session);
-      setMsg("Ownership proved for 24 hours. This signature is a message, not a transaction: it moves nothing.");
+      setMsg("Ownership proved for 24 hours: analyses of this wallet are now kept on the server too. This signature is a message, not a transaction: it moves nothing.");
     });
 
   const linkSolana = () =>

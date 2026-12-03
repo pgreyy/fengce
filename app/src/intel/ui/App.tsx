@@ -6,7 +6,7 @@ import { readInstalled, type Installed } from "../../fengce/reads";
 import { safeActivity, type ActivityRow } from "../../fengce/chainActivity";
 import { openWallet, short } from "../../fengce/ui";
 import { useWallet } from "../../fengce/wallet";
-import { fetchPrices, loadCoverage, loadEvents, step } from "../ingest";
+import { api, exportSnapshot, fetchPrices, importSnapshot, loadCoverage, loadEvents, sessionKey, step, type Snapshot } from "../ingest";
 import { analyze, type Analysis } from "../pipeline";
 import { get, k } from "../store";
 import { CHAINS, type ChainCoverage, type NormalizedEvent } from "../types";
@@ -73,11 +73,21 @@ export function IntelligenceApp() {
     (async () => {
       const link = (await get<{ address: string; verifiedAt: number }>(k.links(w.account!))) ?? null;
       setSolanaState(link);
-      const cov = await loadCoverage(evm, link?.address ?? null);
+      let cov = await loadCoverage(evm, link?.address ?? null);
+      // nothing in this browser: restore the copy kept on the server for this wallet, if there is one
+      const session = localStorage.getItem(sessionKey(w.account!));
+      if (session && cov.every((c) => c.eventCount === 0 && (c.status === "pending" || c.status === "not_connected"))) {
+        const r = await api<{ found: boolean; snapshot: Snapshot | null; updatedAt: string | null; stored: string }>("/analysis/load", { body: { session, subject: evm } }).catch(() => null);
+        if (r?.found && r.snapshot) {
+          await importSnapshot(evm, r.snapshot);
+          cov = await loadCoverage(evm, link?.address ?? null);
+          say(`Restored from server storage (${r.stored}, saved ${r.updatedAt || "earlier"})`);
+        }
+      }
       setCoverage(cov);
       await recompute(cov);
     })();
-  }, [evm, w.account, recompute]);
+  }, [evm, w.account, recompute, say]);
 
   const refreshInstalled = useCallback(async () => {
     if (!w.safe) return setInstalled(null);
@@ -117,13 +127,18 @@ export function IntelligenceApp() {
         await fetchPrices(evm, evs, say);
         await recompute(cov);
         say("Analysis updated");
+        const session = w.account ? localStorage.getItem(sessionKey(w.account)) : null;
+        if (session) {
+          const r = await api<{ stored: string }>("/analysis/save", { body: { session, subject: evm, snapshot: await exportSnapshot(evm) } }).catch((e) => ({ stored: `not saved: ${(e as Error).message}` }));
+          say(`Server copy: ${r.stored}`);
+        } else say("Not saved on the server: prove the EVM wallet under Wallets to keep a server copy");
       } catch (e) {
         say(`Error: ${(e as Error).message}`);
       } finally {
         setBusy(false);
       }
     },
-    [evm, solana, say, recompute],
+    [evm, solana, say, recompute, w.account],
   );
 
   const setSolana = (s: { address: string; verifiedAt: number } | null) => {

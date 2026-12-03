@@ -200,3 +200,28 @@ export async function fetchPrices(evm: string, events: NormalizedEvent[], onStep
   await put(k.prices(evm), table);
   return table;
 }
+
+// ------------------------------------------------------------------ server copy (needs a signed EVM session)
+
+export interface Snapshot {
+  coverage: ChainCoverage[];
+  events: Record<string, NormalizedEvent[]>; // key `${chain}:${address}`
+  prices: unknown;
+}
+export const sessionKey = (account: string) => `fengce-intel-session:${account.toLowerCase()}`;
+
+export async function exportSnapshot(evm: string): Promise<Snapshot> {
+  const coverage = (await get<ChainCoverage[]>(k.coverage(evm))) ?? [];
+  const events: Snapshot["events"] = {};
+  for (const c of coverage) if (c.address) events[`${c.chain}:${c.address}`] = await loadEvents(evm, c.chain, c.address);
+  return { coverage, events, prices: (await get(k.prices(evm))) ?? {} };
+}
+
+export async function importSnapshot(evm: string, s: Snapshot) {
+  await put(k.coverage(evm), s.coverage);
+  for (const [key, evs] of Object.entries(s.events)) {
+    const i = key.indexOf(":");
+    await put(k.events(key.slice(i + 1), key.slice(0, i)), evs);
+  }
+  await put(k.prices(evm), s.prices);
+}

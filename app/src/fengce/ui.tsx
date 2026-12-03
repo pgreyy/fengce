@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useRef, useState, type ReactNode } from "react";
+import { StrictMode, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { PRODUCT_NAME, REPO, TAPE_NAME } from "../brand";
 import { checkExistingSafe, type SafeCheck } from "./addSafe";
@@ -7,7 +7,7 @@ import { chooseSafe, connect, disconnect, useWallet } from "./wallet";
 import "./styles.css";
 
 // ------------------------------------------------------------------ routes (static pages, relative links: works on DeWeb)
-export type Page = "" | "start" | "limits" | "wallet" | "tilt-shield" | "try" | "agents" | "docs" | "install" | "onboard" | "intelligence";
+export type Page = "" | "start" | "limits" | "wallet" | "tilt-shield" | "simulator" | "agents" | "docs" | "install" | "onboard" | "intelligence";
 let DEPTH = 0;
 export function href(page: Page, q?: Record<string, string>, hash?: string) {
   const base = DEPTH === 0 ? "./" : "../";
@@ -381,7 +381,7 @@ function WalletButton() {
         </button>
       ) : (
         <button type="button" className="pill line hpill" aria-expanded={open} onClick={() => setOpen(!open)}>
-          <span className="long">Connect</span>
+          <span className="long">Connect wallet</span>
           <span className="short">Connect</span>
         </button>
       )}
@@ -408,11 +408,22 @@ function MobileMenu({ page }: { page: Page }) {
       {open && (
         <div className="sheet">
           <nav aria-label="Main">
-            {NAV.map((n) => (
-              <a key={n.page} href={href(n.page)} aria-current={n.page === page ? "page" : undefined}>
-                {n.label}
-              </a>
-            ))}
+            {NAV.map((n) =>
+              "items" in n ? (
+                <div key={n.label} className="sheet-group" role="group" aria-label={n.label}>
+                  <span className="lbl">{n.label}</span>
+                  {n.items.map((l) => (
+                    <a key={l.label} className={l.sub ? "sub" : undefined} href={href(l.page, l.q)} aria-current={isHere(l, page) ? "page" : undefined}>
+                      {l.label}
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <a key={n.label} href={href(n.page, n.q)} aria-current={isHere(n, page) ? "page" : undefined}>
+                  {n.label}
+                </a>
+              ),
+            )}
           </nav>
           <div className="sheet-wallet">
             <WalletMenu close={() => setOpen(false)} />
@@ -424,14 +435,75 @@ function MobileMenu({ page }: { page: Page }) {
 }
 
 // ------------------------------------------------------------------ shell
-const NAV: { page: Page; label: string }[] = [
-  { page: "limits", label: "Limits" },
-  { page: "try", label: "Try" },
-  { page: "tilt-shield", label: "Tilt-shield" },
-  { page: "agents", label: "Agents" },
-  { page: "intelligence", label: "Intelligence" },
-  { page: "docs", label: "Docs" },
+type NavLink = { label: string; page: Page; q?: Record<string, string>; sub?: boolean };
+type NavItem = { label: string; page: Page; q?: Record<string, string>; light?: boolean } | { label: string; items: NavLink[] };
+const NAV: NavItem[] = [
+  { label: "Intelligence", page: "intelligence" },
+  {
+    label: "Protection",
+    items: [
+      { label: "Limits", page: "limits" },
+      { label: "Tilt-shield", page: "tilt-shield" },
+      { label: "Recommended", page: "intelligence", q: { tab: "protection" } },
+    ],
+  },
+  {
+    label: "Wallets",
+    items: [
+      { label: "Wallets", page: "intelligence", q: { tab: "wallets" } },
+      { label: "Agents", page: "agents", sub: true },
+    ],
+  },
+  { label: "Simulator", page: "simulator" },
+  { label: "Docs", page: "docs", light: true },
 ];
+const navTab = () => new URLSearchParams(location.search).get("tab");
+/** true when this entry is the page being shown (intelligence entries also compare the tab) */
+const isHere = (l: { page: Page; q?: Record<string, string> }, page: Page) =>
+  l.page === page && (l.page !== "intelligence" || (l.q?.tab ?? null) === (["protection", "wallets"].includes(navTab() ?? "") ? navTab() : null));
+
+/** A nav group: a button that opens a list of links. Enter, Space or Down opens it; Up and Down move; Escape closes. */
+function NavGroup({ label, items, page }: { label: string; items: NavLink[]; page: Page }) {
+  const [open, setOpen] = useState(false);
+  const ref = useOutside(open, setOpen);
+  const btn = useRef<HTMLButtonElement>(null);
+  const links = () => [...(ref.current?.querySelectorAll<HTMLAnchorElement>(".nav-menu a") ?? [])];
+  const here = items.some((l) => isHere(l, page));
+  const onKey = (e: ReactKeyboardEvent) => {
+    const ls = links();
+    const i = ls.indexOf(document.activeElement as HTMLAnchorElement);
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (!open) setOpen(true);
+      setTimeout(() => (i < 0 ? links()[0] : ls[Math.min(i + 1, ls.length - 1)])?.focus(), 0);
+    } else if (e.key === "ArrowUp" && open) {
+      e.preventDefault();
+      (i <= 0 ? btn.current : ls[i - 1])?.focus();
+    } else if (e.key === "Escape" && open) {
+      e.preventDefault();
+      setOpen(false);
+      btn.current?.focus();
+    } else if (e.key === "Tab" && open && i === ls.length - 1 && !e.shiftKey) setOpen(false);
+  };
+  return (
+    <div className="nav-group" ref={ref} onKeyDown={onKey}>
+      <button ref={btn} type="button" className="nav-btn" aria-haspopup="true" aria-expanded={open} aria-current={here ? "page" : undefined} onClick={() => setOpen(!open)}>
+        {label}
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d={open ? "M2 6.5L5 3.5L8 6.5" : "M2 3.5L5 6.5L8 3.5"} /></svg>
+      </button>
+      {open && (
+        <div className="nav-menu">
+          {items.map((l) => (
+            <a key={l.label} className={l.sub ? "sub" : undefined} href={href(l.page, l.q)} aria-current={isHere(l, page) ? "page" : undefined}>
+              {l.label}
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 
 function Header({ page }: { page: Page }) {
   return (
@@ -441,11 +513,15 @@ function Header({ page }: { page: Page }) {
           <Lockup />
         </a>
         <nav className="nav" aria-label="Main">
-          {NAV.map((n) => (
-            <a key={n.page} href={href(n.page)} aria-current={n.page === page ? "page" : undefined}>
-              {n.label}
-            </a>
-          ))}
+          {NAV.map((n) =>
+            "items" in n ? (
+              <NavGroup key={n.label} label={n.label} items={n.items} page={page} />
+            ) : (
+              <a key={n.label} className={n.light ? "light" : undefined} href={href(n.page, n.q)} aria-current={isHere(n, page) ? "page" : undefined}>
+                {n.label}
+              </a>
+            ),
+          )}
         </nav>
         <div className="head-r">
           <WalletButton />
@@ -476,7 +552,7 @@ function Footer() {
             <ThemeButton />
           </div>
         </div>
-        {col("Product", [["Limits", href("limits")], ["Try", href("try")], ["Tilt-shield", href("tilt-shield")], ["Wallet", href("wallet")]])}
+        {col("Product", [["Limits", href("limits")], ["Simulator", href("simulator")], ["Tilt-shield", href("tilt-shield")], ["Wallet", href("wallet")]])}
         {col("Build", [["Docs", href("docs")], ["Agents", href("agents")], ["Catalog", href("limits", { tab: "add" })], ["MCP server", href("agents", undefined, "mcp")], ["GitHub", REPO, true], ["Earlier version", oldHref()]])}
         {col("Proof", [["Contracts", href("docs", { tab: "contracts" })], ["Circuits", href("docs", { tab: "circuits" })], ["Incidents", href("docs", { tab: "inc" })], ["For judges", href("docs", { tab: "judges" })]])}
       </div>

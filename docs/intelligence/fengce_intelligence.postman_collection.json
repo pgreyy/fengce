@@ -295,6 +295,74 @@
       },
       "description": "Ledger, metrics for every window and findings from canonical events. Deterministic."
      }
+    },
+    {
+     "name": "Save analysis",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"session\":\"{{session}}\",\"subject\":\"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\",\"snapshot\":{\"coverage\":[],\"events\":{\"xlayer:0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\":{{events}}},\"prices\":{}}}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "url": {
+       "raw": "{{base}}/api/intelligence/analysis/save",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "analysis",
+        "save"
+       ]
+      },
+      "description": "Keeps an analysis snapshot on the server for the session's wallet (Postgres when attached)."
+     }
+    },
+    {
+     "name": "Load analysis",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "body": {
+       "mode": "raw",
+       "raw": "{\"session\":\"{{session}}\",\"subject\":\"0x637A7BEe8a71A750923Cd023d4666eb89A2a5208\"}",
+       "options": {
+        "raw": {
+         "language": "json"
+        }
+       }
+      },
+      "url": {
+       "raw": "{{base}}/api/intelligence/analysis/load",
+       "host": [
+        "{{base}}"
+       ],
+       "path": [
+        "api",
+        "intelligence",
+        "analysis",
+        "load"
+       ]
+      },
+      "description": "Returns the saved snapshot; the page uses it when the browser has no copy."
+     }
     }
    ]
   },
