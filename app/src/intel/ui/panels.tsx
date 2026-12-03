@@ -36,11 +36,48 @@ const Sec = ({ title, children, aside }: { title: string; children: React.ReactN
     {children}
   </section>
 );
+/** A callout with an X that hides it. The dismissal is kept per box and per text, so changed text shows again. */
+const hashText = (t: string) => {
+  let h = 5381;
+  for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+};
+export function Callout({ id, text, className = "note", children }: { id: string; text: string; className?: string; children?: React.ReactNode }) {
+  const key = `fengce-dismiss:${id}:${hashText(text)}`;
+  const [hidden, setHidden] = useState(() => {
+    try {
+      return localStorage.getItem(key) === "1";
+    } catch {
+      return false;
+    }
+  });
+  if (hidden) return null;
+  return (
+    <div className={`${className} in-callout`} role="note">
+      <span>{text}</span>
+      {children}
+      <button
+        type="button"
+        className="in-x"
+        aria-label="Dismiss"
+        onClick={() => {
+          try {
+            localStorage.setItem(key, "1");
+          } catch {
+            /* storage blocked: hide for this visit only */
+          }
+          setHidden(true);
+        }}
+      >
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg>
+      </button>
+    </div>
+  );
+}
 const Empty = ({ c }: { c: Ctx }) => (
-  <div className="note">
-    No analysis in this browser yet for {short(c.evm)}. <b>Analyse this wallet</b> reads X Layer from public RPCs and Ethereum (and a linked Solana wallet) through OnchainOS, up to 180 days back.{" "}
-    <button type="button" className="pill accent" disabled={c.busy} onClick={() => c.run()}>{c.busy ? "Analysing…" : "Analyse this wallet"}</button>
-  </div>
+  <Callout id="no-analysis" text="No analysis yet for this wallet. Press Analyse to read X Layer, Ethereum and Solana, up to 180 days.">
+    <div><button type="button" className="pill accent" disabled={c.busy} onClick={() => c.run()}>{c.busy ? "Analysing…" : "Analyse"}</button></div>
+  </Callout>
 );
 const amt = (e: NormalizedEvent, side: "assetIn" | "assetOut") => {
   const a = e[side];
@@ -732,7 +769,7 @@ export function ProtectionTab({ c }: { c: Ctx }) {
               )}
             </div>
           ) : (
-            <p className="note">No recommendation: {rec.notes.join(" ") || "not enough buys to choose limits from."} You can still set limits by hand below.</p>
+            <Callout id="no-recommendation" text="No recommendation yet: too few buys. You can set limits by hand below." />
           )}
           {rec.analysisOnly.length > 0 && (
             <>
@@ -863,7 +900,7 @@ export function WalletsTab({ c }: { c: Ctx }) {
       const v = await api<{ session: string }>("/verify", { body: { token: ch.token, signature } });
       localStorage.setItem(sessionKey(c.account!), v.session);
       setSession(v.session);
-      setMsg("Ownership proved for 24 hours: analyses of this wallet are now kept on the server too. This signature is a message, not a transaction: it moves nothing.");
+      setMsg("Ownership proved for 24 hours. Your analyses are now saved to the database.");
     });
 
   const linkSolana = () =>
@@ -878,7 +915,7 @@ export function WalletsTab({ c }: { c: Ctx }) {
       const r = await api<{ linked: { address: string; verifiedAt: number }; stored: string }>("/link", { body: { session, token: ch.token, signature: b58(sig) } });
       await put(k.links(c.account!), { address: r.linked.address, verifiedAt: r.linked.verifiedAt });
       c.setSolana({ address: r.linked.address, verifiedAt: r.linked.verifiedAt });
-      setMsg(`Linked ${short(r.linked.address)} (stored in ${r.stored}). Solana is analysis only.`);
+      setMsg(`Linked ${short(r.linked.address)}. Solana is analysis only.`);
     });
 
   const unlink = () =>
@@ -886,7 +923,7 @@ export function WalletsTab({ c }: { c: Ctx }) {
       if (session) await api("/unlink", { body: { session, chain: "solana" } });
       await del(k.links(c.account!));
       c.setSolana(null);
-      setMsg("Unlinked. Solana data already in this browser stays until you clear site data.");
+      setMsg("Unlinked. Data already read stays in this browser.");
     });
 
   return (
@@ -911,7 +948,7 @@ export function WalletsTab({ c }: { c: Ctx }) {
           )}
         </div>
         <p className="small">Linking asks the Solana wallet to sign a short message naming this site, both addresses, a one-time code and an expiry. Nothing is sent on chain and no key leaves your wallets.</p>
-        {msg && <p className="note">{msg}</p>}
+        {msg && <Callout id="wallets-msg" text={msg} />}
         {err && <p className="err">{err}</p>}
       </Sec>
       <Sec title="Coverage">

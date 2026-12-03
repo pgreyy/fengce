@@ -11,7 +11,7 @@ import { analyze, type Analysis } from "../pipeline";
 import { get, k } from "../store";
 import { CHAINS, type ChainCoverage, type NormalizedEvent } from "../types";
 import type { ReplayParams } from "../replay";
-import { ActivityTab, BacktestTab, IntelligenceTab, OverviewTab, ProtectionTab, WalletsTab } from "./panels";
+import { ActivityTab, BacktestTab, Callout, IntelligenceTab, OverviewTab, ProtectionTab, WalletsTab } from "./panels";
 import "./intel.css";
 
 type Tab = "overview" | "intelligence" | "activity" | "backtesting" | "protection" | "wallets";
@@ -150,7 +150,6 @@ export function IntelligenceApp({ only }: { only?: "wallets" } = {}) {
   };
 
   const ctx: Ctx = { evm, account: w.account, safe: w.safe, solana, setSolana, coverage, analysis, installed, installedParams, rows, run, busy, log, refreshInstalled, go: setTab, provider: (w.wallet?.provider as Ctx["provider"]) ?? null };
-  const partial = coverage.some((c) => c.status === "partial" || c.status === "failed" || c.status === "indexing" || c.status === "pending");
 
   return (
     <main className="pg w in-page">
@@ -173,10 +172,7 @@ export function IntelligenceApp({ only }: { only?: "wallets" } = {}) {
           )}
         </div>
       </div>
-      <p className="in-scope">
-        <b>Enforcement is X Layer only</b>, by Fengce guard v3 on a Safe you sign for. <b>Ethereum and Solana are analysis only.</b> Values are labelled observed, estimated, inferred, unsupported or unknown.
-        {coverage.length > 0 && (partial ? " Coverage is partial on at least one chain: this is not a complete analysis." : "")}
-      </p>
+      <Callout id="scope" className="in-scope" text="Enforcement is X Layer only. Ethereum and Solana are analysis only. Coverage can be partial." />
       {!only && <div className="tabs" role="tablist" aria-label="Sections">
         {TABS.map(([t, l]) => (
           <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{l}</button>
@@ -201,7 +197,7 @@ export function IntelligenceApp({ only }: { only?: "wallets" } = {}) {
           ))}
         </div>
       )}
-      <span className="small muted">Chains: {CHAINS.join(", ")}. Data stays in this browser until a database is attached.</span>
+      <span className="small muted">Chains: {CHAINS.join(", ")}. Analyses are saved to the database for wallets that proved ownership; otherwise they stay in this browser.</span>
     </main>
   );
 }
