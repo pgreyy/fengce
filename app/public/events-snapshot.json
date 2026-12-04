@@ -8,8 +8,8 @@
   "catalog": "0x26C5437428cdD7e4854614DC5DDEFE2776B51dFe"
  },
  "fromBlock": "76250360",
- "toBlock": "77598087",
- "generatedAt": "2026-12-04T06:54:08.786Z",
+ "toBlock": "77634907",
+ "generatedAt": "2026-12-04T17:06:57.507Z",
  "events": [
   {
    "source": "catalog",
@@ -832,11 +832,79 @@
     "safe": "0x7f2a78b864E3982a9833cD2648866B13Cb214404",
     "pinId": "0xf503c66d7d2a5e35c0dc09c37631ecc68bc871684c478857f4b72ed62afeabda"
    }
+  },
+  {
+   "source": "guard",
+   "event": "Configured",
+   "block": "77618104",
+   "tx": "0xc76f31381062be4134959f291ba472d394466a18dc86103d637e95def57b6871",
+   "logIndex": 70,
+   "safe": "0x6e7D7EAB4417627B96107d129978df98b35ff021",
+   "args": {
+    "safe": "0x6e7D7EAB4417627B96107d129978df98b35ff021",
+    "pinId": "0xf503c66d7d2a5e35c0dc09c37631ecc68bc871684c478857f4b72ed62afeabda"
+   }
+  },
+  {
+   "source": "guard",
+   "event": "DecoderSet",
+   "block": "77618104",
+   "tx": "0xc76f31381062be4134959f291ba472d394466a18dc86103d637e95def57b6871",
+   "logIndex": 71,
+   "safe": "0x6e7D7EAB4417627B96107d129978df98b35ff021",
+   "args": {
+    "safe": "0x6e7D7EAB4417627B96107d129978df98b35ff021",
+    "target": "0x4f0C28f5926AFDA16bf2506D5D9e57Ea190f9bcA",
+    "selector": "0x04e45aaf",
+    "decoder": "0x47FDb3C6E91661562243f97Df2f4b0B8EfFAA479"
+   }
+  },
+  {
+   "source": "guard",
+   "event": "DecoderSet",
+   "block": "77618104",
+   "tx": "0xc76f31381062be4134959f291ba472d394466a18dc86103d637e95def57b6871",
+   "logIndex": 72,
+   "safe": "0x6e7D7EAB4417627B96107d129978df98b35ff021",
+   "args": {
+    "safe": "0x6e7D7EAB4417627B96107d129978df98b35ff021",
+    "target": "0x4f0C28f5926AFDA16bf2506D5D9e57Ea190f9bcA",
+    "selector": "0xb858183f",
+    "decoder": "0x47FDb3C6E91661562243f97Df2f4b0B8EfFAA479"
+   }
+  },
+  {
+   "source": "guard",
+   "event": "DecoderSet",
+   "block": "77618104",
+   "tx": "0xc76f31381062be4134959f291ba472d394466a18dc86103d637e95def57b6871",
+   "logIndex": 73,
+   "safe": "0x6e7D7EAB4417627B96107d129978df98b35ff021",
+   "args": {
+    "safe": "0x6e7D7EAB4417627B96107d129978df98b35ff021",
+    "target": "0x4f0C28f5926AFDA16bf2506D5D9e57Ea190f9bcA",
+    "selector": "0x5023b4df",
+    "decoder": "0x47FDb3C6E91661562243f97Df2f4b0B8EfFAA479"
+   }
+  },
+  {
+   "source": "guard",
+   "event": "DecoderSet",
+   "block": "77618104",
+   "tx": "0xc76f31381062be4134959f291ba472d394466a18dc86103d637e95def57b6871",
+   "logIndex": 74,
+   "safe": "0x6e7D7EAB4417627B96107d129978df98b35ff021",
+   "args": {
+    "safe": "0x6e7D7EAB4417627B96107d129978df98b35ff021",
+    "target": "0x4f0C28f5926AFDA16bf2506D5D9e57Ea190f9bcA",
+    "selector": "0x09b81346",
+    "decoder": "0x47FDb3C6E91661562243f97Df2f4b0B8EfFAA479"
+   }
   }
  ],
  "activity": {
   "0x0bb926dc7f79e4ceffb30a67e8291c56c3f50707": {
-   "head": "77598188",
+   "head": "77634963",
    "nonce": "6",
    "rows": [
     {
@@ -930,7 +998,7 @@
    ]
   },
   "0x5641da334011832feec997875781a3d40239465e": {
-   "head": "77598188",
+   "head": "77634963",
    "nonce": "5",
    "rows": [
     {
@@ -991,7 +1059,7 @@
    ]
   },
   "0x637a7bee8a71a750923cd023d4666eb89a2a5208": {
-   "head": "77598188",
+   "head": "77634963",
    "nonce": "13",
    "rows": [
     {
@@ -1173,7 +1241,7 @@
    ]
   },
   "0xf702253f0bad45b8a07cd7b6499eb7ecb2f4aa87": {
-   "head": "77598193",
+   "head": "77634969",
    "nonce": "6",
    "rows": [
     {
@@ -1245,12 +1313,12 @@
    ]
   },
   "0x6280476ae7554c8923bf31ee5c5c5e747b4e7b2f": {
-   "head": "77598193",
+   "head": "77634969",
    "nonce": "0",
    "rows": []
   },
   "0x7f2a78b864e3982a9833cd2648866b13cb214404": {
-   "head": "77598202",
+   "head": "77634973",
    "nonce": "1",
    "rows": [
     {
@@ -1265,6 +1333,11 @@
      "reason": "guard and policy set"
     }
    ]
+  },
+  "0x6e7d7eab4417627b96107d129978df98b35ff021": {
+   "head": "77634973",
+   "nonce": "0",
+   "rows": []
   }
  }
 }
