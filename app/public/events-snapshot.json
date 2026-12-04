@@ -8,8 +8,8 @@
   "catalog": "0x26C5437428cdD7e4854614DC5DDEFE2776B51dFe"
  },
  "fromBlock": "76250360",
- "toBlock": "77514790",
- "generatedAt": "2026-12-03T07:45:43.352Z",
+ "toBlock": "77598087",
+ "generatedAt": "2026-12-04T06:54:08.786Z",
  "events": [
   {
    "source": "catalog",
@@ -684,11 +684,159 @@
     "safe": "0x637A7BEe8a71A750923Cd023d4666eb89A2a5208",
     "id": "0xde280ae9b2b0752fb5abadf445c35acbf439c64423bde4cbf6b9a455644bee48"
    }
+  },
+  {
+   "source": "guard",
+   "event": "Configured",
+   "block": "77565852",
+   "tx": "0x994a9f7d982d440c9fb56add39b4ab008a31e19b2d3f2b8b7ef6b49cf74ab849",
+   "logIndex": 1,
+   "safe": "0x6280476ae7554c8923Bf31eE5C5c5e747B4e7b2f",
+   "args": {
+    "safe": "0x6280476ae7554c8923Bf31eE5C5c5e747B4e7b2f",
+    "pinId": "0xf503c66d7d2a5e35c0dc09c37631ecc68bc871684c478857f4b72ed62afeabda"
+   }
+  },
+  {
+   "source": "guard",
+   "event": "DecoderSet",
+   "block": "77565852",
+   "tx": "0x994a9f7d982d440c9fb56add39b4ab008a31e19b2d3f2b8b7ef6b49cf74ab849",
+   "logIndex": 2,
+   "safe": "0x6280476ae7554c8923Bf31eE5C5c5e747B4e7b2f",
+   "args": {
+    "safe": "0x6280476ae7554c8923Bf31eE5C5c5e747B4e7b2f",
+    "target": "0x4f0C28f5926AFDA16bf2506D5D9e57Ea190f9bcA",
+    "selector": "0x04e45aaf",
+    "decoder": "0x47FDb3C6E91661562243f97Df2f4b0B8EfFAA479"
+   }
+  },
+  {
+   "source": "guard",
+   "event": "DecoderSet",
+   "block": "77565852",
+   "tx": "0x994a9f7d982d440c9fb56add39b4ab008a31e19b2d3f2b8b7ef6b49cf74ab849",
+   "logIndex": 3,
+   "safe": "0x6280476ae7554c8923Bf31eE5C5c5e747B4e7b2f",
+   "args": {
+    "safe": "0x6280476ae7554c8923Bf31eE5C5c5e747B4e7b2f",
+    "target": "0x4f0C28f5926AFDA16bf2506D5D9e57Ea190f9bcA",
+    "selector": "0xb858183f",
+    "decoder": "0x47FDb3C6E91661562243f97Df2f4b0B8EfFAA479"
+   }
+  },
+  {
+   "source": "guard",
+   "event": "DecoderSet",
+   "block": "77565852",
+   "tx": "0x994a9f7d982d440c9fb56add39b4ab008a31e19b2d3f2b8b7ef6b49cf74ab849",
+   "logIndex": 4,
+   "safe": "0x6280476ae7554c8923Bf31eE5C5c5e747B4e7b2f",
+   "args": {
+    "safe": "0x6280476ae7554c8923Bf31eE5C5c5e747B4e7b2f",
+    "target": "0x4f0C28f5926AFDA16bf2506D5D9e57Ea190f9bcA",
+    "selector": "0x5023b4df",
+    "decoder": "0x47FDb3C6E91661562243f97Df2f4b0B8EfFAA479"
+   }
+  },
+  {
+   "source": "guard",
+   "event": "DecoderSet",
+   "block": "77565852",
+   "tx": "0x994a9f7d982d440c9fb56add39b4ab008a31e19b2d3f2b8b7ef6b49cf74ab849",
+   "logIndex": 5,
+   "safe": "0x6280476ae7554c8923Bf31eE5C5c5e747B4e7b2f",
+   "args": {
+    "safe": "0x6280476ae7554c8923Bf31eE5C5c5e747B4e7b2f",
+    "target": "0x4f0C28f5926AFDA16bf2506D5D9e57Ea190f9bcA",
+    "selector": "0x09b81346",
+    "decoder": "0x47FDb3C6E91661562243f97Df2f4b0B8EfFAA479"
+   }
+  },
+  {
+   "source": "guard",
+   "event": "Configured",
+   "block": "77568547",
+   "tx": "0xba07d6592d1472303579c04a35e2ca1c910268646759610bb553707458f33c6a",
+   "logIndex": 36,
+   "safe": "0x7f2a78b864E3982a9833cD2648866B13Cb214404",
+   "args": {
+    "safe": "0x7f2a78b864E3982a9833cD2648866B13Cb214404",
+    "pinId": "0xf503c66d7d2a5e35c0dc09c37631ecc68bc871684c478857f4b72ed62afeabda"
+   }
+  },
+  {
+   "source": "guard",
+   "event": "DecoderSet",
+   "block": "77568547",
+   "tx": "0xba07d6592d1472303579c04a35e2ca1c910268646759610bb553707458f33c6a",
+   "logIndex": 37,
+   "safe": "0x7f2a78b864E3982a9833cD2648866B13Cb214404",
+   "args": {
+    "safe": "0x7f2a78b864E3982a9833cD2648866B13Cb214404",
+    "target": "0x4f0C28f5926AFDA16bf2506D5D9e57Ea190f9bcA",
+    "selector": "0x04e45aaf",
+    "decoder": "0x47FDb3C6E91661562243f97Df2f4b0B8EfFAA479"
+   }
+  },
+  {
+   "source": "guard",
+   "event": "DecoderSet",
+   "block": "77568547",
+   "tx": "0xba07d6592d1472303579c04a35e2ca1c910268646759610bb553707458f33c6a",
+   "logIndex": 38,
+   "safe": "0x7f2a78b864E3982a9833cD2648866B13Cb214404",
+   "args": {
+    "safe": "0x7f2a78b864E3982a9833cD2648866B13Cb214404",
+    "target": "0x4f0C28f5926AFDA16bf2506D5D9e57Ea190f9bcA",
+    "selector": "0xb858183f",
+    "decoder": "0x47FDb3C6E91661562243f97Df2f4b0B8EfFAA479"
+   }
+  },
+  {
+   "source": "guard",
+   "event": "DecoderSet",
+   "block": "77568547",
+   "tx": "0xba07d6592d1472303579c04a35e2ca1c910268646759610bb553707458f33c6a",
+   "logIndex": 39,
+   "safe": "0x7f2a78b864E3982a9833cD2648866B13Cb214404",
+   "args": {
+    "safe": "0x7f2a78b864E3982a9833cD2648866B13Cb214404",
+    "target": "0x4f0C28f5926AFDA16bf2506D5D9e57Ea190f9bcA",
+    "selector": "0x5023b4df",
+    "decoder": "0x47FDb3C6E91661562243f97Df2f4b0B8EfFAA479"
+   }
+  },
+  {
+   "source": "guard",
+   "event": "DecoderSet",
+   "block": "77568547",
+   "tx": "0xba07d6592d1472303579c04a35e2ca1c910268646759610bb553707458f33c6a",
+   "logIndex": 40,
+   "safe": "0x7f2a78b864E3982a9833cD2648866B13Cb214404",
+   "args": {
+    "safe": "0x7f2a78b864E3982a9833cD2648866B13Cb214404",
+    "target": "0x4f0C28f5926AFDA16bf2506D5D9e57Ea190f9bcA",
+    "selector": "0x09b81346",
+    "decoder": "0x47FDb3C6E91661562243f97Df2f4b0B8EfFAA479"
+   }
+  },
+  {
+   "source": "guard",
+   "event": "Configured",
+   "block": "77570312",
+   "tx": "0x815c9418d407afb88576b8ab8b20cd3cf0201cbef6537c6631e87ff2e3e4bbc9",
+   "logIndex": 19,
+   "safe": "0x7f2a78b864E3982a9833cD2648866B13Cb214404",
+   "args": {
+    "safe": "0x7f2a78b864E3982a9833cD2648866B13Cb214404",
+    "pinId": "0xf503c66d7d2a5e35c0dc09c37631ecc68bc871684c478857f4b72ed62afeabda"
+   }
   }
  ],
  "activity": {
   "0x0bb926dc7f79e4ceffb30a67e8291c56c3f50707": {
-   "head": "77514900",
+   "head": "77598188",
    "nonce": "6",
    "rows": [
     {
@@ -782,7 +930,7 @@
    ]
   },
   "0x5641da334011832feec997875781a3d40239465e": {
-   "head": "77514900",
+   "head": "77598188",
    "nonce": "5",
    "rows": [
     {
@@ -843,7 +991,7 @@
    ]
   },
   "0x637a7bee8a71a750923cd023d4666eb89a2a5208": {
-   "head": "77514900",
+   "head": "77598188",
    "nonce": "13",
    "rows": [
     {
@@ -1025,7 +1173,7 @@
    ]
   },
   "0xf702253f0bad45b8a07cd7b6499eb7ecb2f4aa87": {
-   "head": "77514905",
+   "head": "77598193",
    "nonce": "6",
    "rows": [
     {
@@ -1093,6 +1241,28 @@
      "ok": null,
      "result": "Waiting",
      "reason": "applies after the wait"
+    }
+   ]
+  },
+  "0x6280476ae7554c8923bf31ee5c5c5e747b4e7b2f": {
+   "head": "77598193",
+   "nonce": "0",
+   "rows": []
+  },
+  "0x7f2a78b864e3982a9833cd2648866b13cb214404": {
+   "head": "77598202",
+   "nonce": "1",
+   "rows": [
+    {
+     "time": 1796339348,
+     "block": "77570312",
+     "tx": "0x815c9418d407afb88576b8ab8b20cd3cf0201cbef6537c6631e87ff2e3e4bbc9",
+     "source": "safe",
+     "type": "Limits installed",
+     "amount": "–",
+     "ok": null,
+     "result": "Done",
+     "reason": "guard and policy set"
     }
    ]
   }
